@@ -1,0 +1,49 @@
+flowchart TD
+    START(["Pengguna Membuka Platform"]) --> AUTH_CHK{"Sudah Masuk?"}
+    AUTH_CHK -- "Tidak" --> LOGIN_OR_REG{"Pilih Aksi"}
+    LOGIN_OR_REG -- "Masuk" --> LOGIN["Form Masuk (/login)"]
+    LOGIN_OR_REG -- "Daftar Siswa" --> REG["Daftar dengan Kode Kelas (/register)"]
+    REG --> CODE_VAL{"Kode Kelas Valid?"}
+    CODE_VAL -- "Tidak" --> REG_ERR["Tampilkan Error Kode Tidak Valid"] --> REG
+    CODE_VAL -- "Ya" --> STD_DASH
+    LOGIN --> ROLE_SPLIT{"Peran Pengguna (RBAC)"}
+    AUTH_CHK -- "Ya" --> ROLE_SPLIT
+
+    ROLE_SPLIT -- "Student" --> STD_DASH["Dasbor Siswa (/dashboard)"]
+    ROLE_SPLIT -- "Teacher" --> TCH_DASH["Dasbor Guru (/teacher/dashboard)"]
+    ROLE_SPLIT -- "Admin" --> ADM_DASH["Dasbor Admin (/admin/dashboard)"]
+
+    %% Student Journey
+    STD_DASH --> STD_ACT{"Aktivitas Siswa"}
+    STD_ACT -- "Pelajari Modul" --> MOD_VIEW["Halaman Materi & Tujuan Belajar"]
+    MOD_VIEW --> TUTOR_TRIG["Buka Widget Tutor AI (Konteks Modul)"]
+    MOD_VIEW --> NOTE_TRIG["Simpan Catatan / Buat Kartu Belajar"]
+    STD_ACT -- "Buka Lab Virtual" --> SIM_WS["Workspace Simulasi Listrik SVG"]
+    SIM_WS --> SIM_SAFE{"Arus Berlebih / Hubung Singkat?"}
+    SIM_SAFE -- "Ya" --> SIM_WARN["Peringatan K3 & Trip Pengaman"] --> SIM_WS
+    SIM_SAFE -- "Normal" --> SIM_SAVE["Catat Progres & XP Simulasi"]
+    SIM_WS --> TUTOR_TRIG
+
+    STD_ACT -- "Kerjakan Evaluasi" --> QUIZ_RUN["Antarmuka Kuis Pilihan Ganda"]
+    QUIZ_RUN --> TUTOR_GUARD{"Buka Tutor AI Saat Kuis Aktif?"}
+    TUTOR_GUARD -- "Ya" --> TUTOR_LOCK["Mode Terbatas: Hanya Petunjuk Konsep, Tolak Jawaban Langsung"]
+    QUIZ_RUN --> QUIZ_SUB["Kirim Jawaban (Skor Deterministik <= 500ms)"]
+    QUIZ_SUB --> RES_VIEW["Halaman Hasil & Pembahasan"]
+    RES_VIEW --> DIAG_POLL{"Status Diagnostik AI"}
+    DIAG_POLL -- "Pending" --> DIAG_SKEL["Tampilkan Skeleton Diagnostik"] --> DIAG_POLL
+    DIAG_POLL -- "Completed" --> DIAG_VIEW["Umpan Balik Diagnostik & Rekomendasi Modul/Simulasi"]
+    DIAG_POLL -- "Failed / Fallback Off" --> DIAG_RETRY["Tampilkan Skor Pasti + Tombol Muat Ulang Diagnostik"]
+
+    %% Teacher Journey
+    TCH_DASH --> TCH_ACT{"Aktivitas Guru"}
+    TCH_ACT -- "Kelola Kelas" --> TCH_CLS["Buat Kelas & Salin/Perbarui Kode Kelas"]
+    TCH_ACT -- "Kelola Konten" --> TCH_MOD["Buat Modul, Materi & Tautkan Simulasi"]
+    TCH_ACT -- "Kelola Evaluasi" --> TCH_ASM["Buat Kuis PG, Kunci Jawaban & Indikator LO"]
+    TCH_ACT -- "Pantau Kelas" --> TCH_ANA["Analitik Pembelajaran & Peta Penguasaan LO"]
+
+    %% Admin Journey
+    ADM_DASH --> ADM_ACT{"Aktivitas Admin"}
+    ADM_ACT -- "Pengguna" --> ADM_USR["Kelola Akun Guru/Siswa & Peran"]
+    ADM_ACT -- "AI Gateway" --> ADM_AI["Atur Prioritas Provider LLM & Uji Koneksi"]
+    ADM_ACT -- "RAG" --> ADM_KB["Unggah & Indeks Dokumen Kurikulum"]
+    ADM_ACT -- "Audit" --> ADM_LOG["Tinjau Log Audit Sistem"]

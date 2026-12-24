@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+
+# Test artifacts
+coverage/
+playwright-report/
+
+# Environment files
+.env
+.env.*
+!.env.example
