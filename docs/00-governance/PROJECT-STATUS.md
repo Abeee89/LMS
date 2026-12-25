@@ -2,7 +2,7 @@
 
 **Last Updated**: 2026-12-25
 **Thesis Title**: *"Pengembangan Web E-Learning Dasar Listrik Berbantuan AI Generatif di SMK Nasional Berbah"*  
-**Current Phase**: `M00` Foundation Closed — `C00-01`–`C00-04` **PASS**; human approval recorded 2026-12-25; `M01` not started (no application code implemented)
+**Current Phase**: `M00` Foundation — Final Validation **PARTIAL** (closure withheld pending remediation; no application code implemented)
 
 | Stage | Deliverable Area | Status | Notes |
 | :---: | :--- | :---: | :--- |
@@ -16,4 +16,4 @@
 | `6B` | Simulation Planning (`docs/07-simulation/`) | **Completed** | 4 core docs + 9 module specs (`SIM-01`–`SIM-09`) |
 | `7` | Workflow, Task & Spec Planning (`docs/08-workflow/`, `09-specifications/`, `10-tasks/`) | **Completed** | 10 workflow docs, 4 spec templates, `M00`–`M15` roadmap & `M00` milestone package |
 | `8` | Quality & Deployment Planning (`docs/11-quality/`, `docs/12-deployment/`) | **Completed** | 8 QA docs + 7 deployment/runbook docs |
-| `9–17` | Implementation & Chapter Delivery (`M01`–`M15`) | **Not Started** | `M00` closed 2026-12-25; `M01` planning authorized separately; no application implementation started |
+| `9–17` | Implementation & Chapter Delivery (`M01`–`M15`) | **Not Started** | `M00` closure withheld (`PARTIAL`); remediation and explicit human approval required before `M01` planning; no application implementation started |

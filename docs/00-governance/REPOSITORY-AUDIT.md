@@ -34,6 +34,6 @@ Superseded Stage-0 empty `.gitkeep` placeholders (`05-ux-ui`, `06-ai-simulation`
 | `docs/07-simulation/` | `13` | `4` core simulation docs + `9` module specs (`SIM-01`–`SIM-09`) |
 | `docs/08-workflow/` | `10` | Complete (original 8 workflow docs + `AI-AGENT-WORKFLOW.md` & `PLAN-BUILD-TEST-WORKFLOW.md`) |
 | `docs/09-specifications/` | `4` | Complete (`FEATURE`, `MODULE`, `SIMULATION`, `API` spec templates) |
-| `docs/10-tasks/` | `20` | Roadmap (`M00`–`M15`), Tasks, Progress, Blockers, Log, and `milestones/M00/` (`15` files including C00-04 validation, QA, and review reports) |
+| `docs/10-tasks/` | `22` | Roadmap (`M00`–`M15`), Tasks, Progress, Blockers, Log, and `milestones/M00/` (`17` files including C00-04 validation/QA/review and final validation/closure reports) |
 | `docs/11-quality/` | `8` | Complete (`SECURITY-CHECKLIST.md` preserved untouched + `7` QA plans) |
 | `docs/12-deployment/` | `7` | Complete (Deployment, Env, Migration, Backup/Restore, Monitoring, Runbook, Incident Response) |
