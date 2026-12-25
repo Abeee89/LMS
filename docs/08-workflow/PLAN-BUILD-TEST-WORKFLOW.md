@@ -1,8 +1,10 @@
 # Plan → Build → Test → Review → Documentation Workflow
 
-Mandatory chapter delivery sequence for the **AI-Powered Electrical Learning Platform**. It refines [DEVELOPMENT-WORKFLOW.md](./DEVELOPMENT-WORKFLOW.md) and [AI-AGENT-WORKFLOW.md](./AI-AGENT-WORKFLOW.md) with explicit human approval gates.
+**Authoritative canonical workflow and gate model** for the **AI-Powered Electrical Learning Platform**. All other workflow documents ([DEVELOPMENT-WORKFLOW.md](./DEVELOPMENT-WORKFLOW.md), [AI-AGENT-WORKFLOW.md](./AI-AGENT-WORKFLOW.md), and `.agents/workflows/README.md`) must align with this document and must not define a conflicting sequence, gate model, or Build/Test separation.
 
 Canonical sequence: Plan → Human Approval → Build One Chapter → Test One Chapter → Code Review → Documentation Update → Human Approval → Next Chapter.
+
+After approval, the `Next chapter` transition restarts the sequence at **Plan**; milestone closure follows `validate-milestone` and explicit human sign-off.
 
 ```mermaid
 flowchart LR
@@ -16,7 +18,12 @@ flowchart LR
     R -- "Approved" --> D["Update docs & progress<br/>(update-docs, update-progress)"]
     D --> G2{"Human approval?"}
     G2 -- "Changes" --> D
-    G2 -- "Approved" --> N["Next chapter<br/>or milestone closure"]
+    G2 -- "Approved" --> N{"More chapters?"}
+    N -- "Yes: plan next chapter" --> P
+    N -- "No: milestone validation" --> V["Milestone validation<br/>(validate-milestone)"]
+    V --> G3{"Human sign-off?"}
+    G3 -- "Changes / open items" --> D
+    G3 -- "Approved" --> C["Milestone closure"]
 ```
 
 ## 1. Phase Contract

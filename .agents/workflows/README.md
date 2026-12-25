@@ -28,9 +28,11 @@ Implementation-only targets under `src/` and `tests/` are created from `M01` onw
 
 ## Chapter Execution Workflow
 
-Canonical gate sequence (details in [PLAN-BUILD-TEST-WORKFLOW.md](../../docs/08-workflow/PLAN-BUILD-TEST-WORKFLOW.md)):
+Single authoritative canonical gate sequence and gate model (defined in [PLAN-BUILD-TEST-WORKFLOW.md](../../docs/08-workflow/PLAN-BUILD-TEST-WORKFLOW.md)):
 
 `Plan → Human Approval → Build One Chapter → Test One Chapter → Code Review → Documentation Update → Human Approval → Next Chapter`
+
+- Build (`10`) and Test (`11`) are distinct stages; human approval is required before Build and after Documentation Update.
 
 - Use explicit milestone and chapter identifiers (`Mxx`, `Cxx-yy`).
 - Use the matching procedure in [.agents/commands/](../commands/README.md): `plan-chapter`, `build-chapter`, `test-chapter`, `review-code`, `update-docs`, `update-progress`, and `validate-milestone`.

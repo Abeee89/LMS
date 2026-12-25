@@ -7,7 +7,7 @@ Defines how AI agents and human operators collaborate across project initializat
 ## 1. Principles
 
 - **Documentation-first:** Planning and approval precede implementation; approved documents under `docs/01-discovery/`–`docs/12-deployment/` are preserved unless explicit human approval allows a change.
-- **Human approval gates:** Stop after planning and after each chapter lifecycle, and before milestone closure, ADR ratification, destructive operations, migrations, or deployment.
+- **Human approval gates:** Stop after planning and after each chapter's Documentation Update, and before milestone closure, ADR ratification, destructive operations, migrations, or deployment.
 - **One chapter per Build session:** Never bundle chapters or milestones; use explicit `Mxx` and `Cxx-yy` identifiers.
 - **Evidence-first:** Report only executed verification; never fabricate test results or mark tasks DONE without evidence.
 - **Tool-agnostic:** `.agents/` files are Markdown instructions, not tool-specific automation.
@@ -30,7 +30,7 @@ Roles are responsibility profiles, not independent autonomous services. One sess
 
 ## 3. Workflow Phases and Commands
 
-The canonical gate sequence is defined in [PLAN-BUILD-TEST-WORKFLOW.md](./PLAN-BUILD-TEST-WORKFLOW.md) and [DEVELOPMENT-WORKFLOW.md](./DEVELOPMENT-WORKFLOW.md):
+The single authoritative canonical gate sequence and gate model are defined in [PLAN-BUILD-TEST-WORKFLOW.md](./PLAN-BUILD-TEST-WORKFLOW.md). [DEVELOPMENT-WORKFLOW.md](./DEVELOPMENT-WORKFLOW.md) and [Agent Workflow Index](../../.agents/workflows/README.md) align with it for Stages `9`–`17`; they must not define a conflicting sequence or gate model:
 
 `Plan → Human Approval → Build One Chapter → Test One Chapter → Code Review → Documentation Update → Human Approval → Next Chapter`
 

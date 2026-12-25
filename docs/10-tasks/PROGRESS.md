@@ -34,3 +34,10 @@
 | `C00-02` | Documentation Framework Setup & Synchronization | **PASS** | Completed `T-C00-02-01`–`03` and resolved `DEF-C00-02-01`/`02`; verified `Total broken links: 0` via `C00-02-TEST-REPORT.md`; final validation found no `C00-02-CODE-REVIEW.md` report. |
 | `C00-03` | AI Agent Workflow and Instruction Setup | **PASS** | Test objectives 1–12 verified via `C00-03-TEST-REPORT.md`; `C00-03-CODE-REVIEW.md` remains `REQUEST CHANGES` with high workflow-conflict finding unresolved; human approval recorded 2026-12-25. |
 | `C00-04` | Project Validation and Foundation Review | **PASS** | `C00-04-VALIDATION-REPORT.md` and `C00-04-TEST-REPORT.md` record `PASS`; human approval recorded 2026-12-25; **final milestone validation (`MILESTONE-VALIDATION-REPORT.md`) set milestone status `PARTIAL`** due unresolved high findings; M00 closure withheld; M01 not started. |
+
+## 4. Milestone `M00` Remediation Progress
+
+| Chapter | Status | Notes |
+| :---: | :---: | :--- |
+| `RM00-01` | **Implementation complete; human approval pending** | Reconciled workflow docs to `PLAN-BUILD-TEST-WORKFLOW.md` as single authoritative canonical workflow/gate model; `T-RM00-01-01`–`05` PASS via `RM00-01-TEST-REPORT.md`; `FND-M00-01` remains open pending review/approval. |
+| `RM00-02`–`RM00-07` | **Not Started** | Awaiting human approval of `RM00-01`; `M00` remains `PARTIAL` with closure withheld; `M01` remains Not Started. |
