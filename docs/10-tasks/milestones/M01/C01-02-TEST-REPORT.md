@@ -15,6 +15,8 @@
 | `TC-C01-02-04` | Connectivity smoke | Connection succeeds against isolated dev/test database or is recorded `BLOCKED`. | Client constructs with placeholder env; no real isolated Neon credentials available. | **BLOCKED** | No real `DATABASE_URL`/`DIRECT_DATABASE_URL` |
 | `TC-C01-02-05` | Schema barrel and migration boundary | Empty schema barrel; no SQL migrations; generation validation succeeds. | Schema barrel has no tables; `drizzle-kit generate` reported `0 tables` and no changes; no SQL migration created/executed. | **PASS** | `pnpm db:generate`; `src/db/schema/index.ts` |
 | `TC-C01-02-06` | Safety and scope guard | No `drizzle-kit push`, no hardcoded secrets, no C01-03 files. | Static guards passed; `.env` absent; `.env.example` placeholders only. | **PASS** | Node static guard checks |
+| — | Linting | Run configured lint script. | No lint script or lint configuration exists in the C01-02 tooling baseline. | **NOT RUN** | `package.json` has no `lint` script |
+| — | Unit tests | Run configured unit test script. | No unit test runner/config exists in the C01-02 tooling baseline. | **NOT RUN** | `package.json` has no `test` script |
 
 ## 2. Observed Evidence
 

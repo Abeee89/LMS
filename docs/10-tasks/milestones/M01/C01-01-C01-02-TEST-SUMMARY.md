@@ -38,6 +38,8 @@
 | Static safety/scope guards (7 checks) | **PASS** |
 | C01-01 env validation (7 assertions) with project `zod@4.6.7` | **PASS** |
 | Connectivity smoke against isolated Neon database | **BLOCKED** |
+| Linting | **NOT RUN** — no lint script/config exists |
+| Unit tests | **NOT RUN** — no unit test runner/config exists |
 
 ## 4. Gate
 
