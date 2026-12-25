@@ -7,7 +7,7 @@
 | :--- | :---: | :---: | :--- | :--- | :---: | :--- |
 | `T-M00-01` | `M00` | `Ch-00.1–2` | Complete Stages `0`–`7` documentation | `docs/` | `Done` | — |
 | `T-M00-02` | `M00` | `Ch-00.3` | Complete Stage `8` Quality & Deployment docs | `docs/11-quality`, `12-deployment` | `Done` | `T-M00-01` |
-| `T-M00-03` | `M00` | `Ch-00.3` | Ratify `ADR-001`–`005` & record school validation state (`C00-04`) | `docs/02-architecture/adr` | `Pending` | `T-M00-02` |
+| `T-M00-03` | `M00` | `Ch-00.3` | Ratify `ADR-001`–`005` & record school validation state (`C00-04`) | `docs/02-architecture/adr` | `Done` | `T-M00-02` |
 | `T-M01-01` | `M01` | `Ch-01.1` | Bootstrap Next.js App Router + strict TS + Tailwind/shadcn | Root / `src/app` | `Not Started` | `M00` |
 | `T-M01-02` | `M01` | `Ch-01.1` | Configure Vitest, Playwright & ESLint | Tooling | `Not Started` | `T-M01-01` |
 | `T-M01-03` | `M01` | `Ch-01.2` | Implement `env.ts`, `errors.ts`, `logger.ts` & `/api/v1/health` | `src/lib` | `Not Started` | `T-M01-01` |

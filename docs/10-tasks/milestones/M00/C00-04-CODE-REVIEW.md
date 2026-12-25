@@ -5,7 +5,7 @@
 - **Review Date**: 2026-12-25
 - **Reviewer Role**: Senior Technical Lead, Software Architect & QA Reviewer
 - **Review Type**: Final code and documentation review
-- **Recommendation**: **`REQUEST CHANGES`**
+- **Recommendation**: **`REQUEST CHANGES`** *(historical review recommendation; human owner approved closure on 2026-12-25 — see §6)*
 
 ---
 
@@ -117,4 +117,13 @@ No fixes were implemented during this review. No application code, architecture 
 
 C00-04 technical validation and QA evidence are consistent, links and structure validate, and no application-code or architecture scope creep was found. Approval for M00 closure and M01 readiness cannot be granted while `FND-C00-04-01` (human ratification/closure gate) and `FND-C00-04-02` (carryover workflow conflict) remain unresolved high-severity items. Resolve or explicitly human-approve these items and the medium findings, then re-run validation/review before closing M00.
 
-**Gate status**: Review complete; **stopped for human approval**. No fixes applied; no M01 work started.
+**Gate status**: Review complete; human owner approved `C00-04` and M00 closure on 2026-12-25. No fixes were applied during review; findings accepted/deferred for post-M00 cleanup; no M01 work started.
+
+---
+
+## 6. Human Approval Record (2026-12-25)
+
+- Human owner approved `C00-04` and M00 closure.
+- `ADR-001`–`005` ratified `Accepted`; `DEC-02` `vector(1536)` and `DEC-04` Vercel `sin1` + Neon `ap-southeast-1` confirmed; `BLK-01` deferral confirmed with `[REQUIRING SCHOOL VALIDATION]` markers preserved.
+- Findings `FND-C00-04-02`–`06` are accepted/deferred to separately approved post-M00 documentation cleanup; `FND-C00-04-01` resolved by human approval.
+- `M01` remains not started.

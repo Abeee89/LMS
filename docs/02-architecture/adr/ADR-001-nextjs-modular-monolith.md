@@ -1,7 +1,8 @@
 # ADR-001: Next.js App Router Modular Monolith
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-24
+- **Ratified**: 2026-12-25 (C00-04 human approval)
 
 ## Context
 The platform requires a unified web UI for three roles (`Admin`, `Teacher`, `Student`), server-side business logic, streaming AI responses, interactive simulations, and strict RBAC.

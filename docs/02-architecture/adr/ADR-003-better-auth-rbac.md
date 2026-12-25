@@ -1,7 +1,8 @@
 # ADR-003: Better Auth with Server-Side RBAC & Class-Code Enrollment
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-24
+- **Ratified**: 2026-12-25 (C00-04 human approval)
 
 ## Context
 Authentication must support three roles (`Admin`, `Teacher`, `Student`), Teacher-generated unique class codes, Student self-registration via class code, and secure session management (`FR-AUTH-001`–`005`).

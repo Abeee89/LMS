@@ -1,7 +1,8 @@
 # ADR-002: Neon PostgreSQL + Drizzle ORM + pgvector
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-24
+- **Ratified**: 2026-12-25 (C00-04 human approval)
 
 ## Context
 The platform needs relational storage (users, classes, modules, LOs, MCQs, attempts, analytics) and vector similarity search for RAG over Basic Electricity curriculum materials.

@@ -1,7 +1,7 @@
 # Milestone M00 Test & Validation Plan
 
 > [!IMPORTANT]
-> **Execution Status**: **EXECUTED (2026-12-25)** — see [C00-04-VALIDATION-REPORT.md](./C00-04-VALIDATION-REPORT.md). Results: `T-M00-TEST-01`–`05` **PASS**; `T-M00-TEST-06` **BLOCKED** (awaiting human sign-off).
+> **Execution Status**: **EXECUTED (2026-12-25)** — see [C00-04-VALIDATION-REPORT.md](./C00-04-VALIDATION-REPORT.md). Results: `T-M00-TEST-01`–`06` **PASS**; M00 closed 2026-12-25 by human approval; M01 not started.
 
 ---
 

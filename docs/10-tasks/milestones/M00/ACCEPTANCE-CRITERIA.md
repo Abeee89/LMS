@@ -12,8 +12,10 @@
 ---
 
 ## 2. Milestone `M00` Definition of Done (DoD)
-- [ ] All chapters `C00-01` through `C00-04` completed in order.
-- [ ] Zero approved specification documents overwritten without authorization.
-- [ ] All 6 validation checks (`T-M00-TEST-01`..`06`) passed.
-- [ ] Explicit human approval obtained for unresolved architectural/curriculum decisions.
-- [ ] `M01` has **not** been started prematurely.
+- [x] All chapters `C00-01` through `C00-04` completed in order.
+- [x] Zero approved specification documents overwritten without authorization.
+- [x] All 6 validation checks (`T-M00-TEST-01`..`06`) passed.
+- [x] Explicit human approval obtained for unresolved architectural/curriculum decisions.
+- [x] `M01` has **not** been started prematurely.
+
+> **Human Approval Record (2026-12-25)**: Human owner approved `C00-04` and `M00` closure; `ADR-001`–`005` ratified `Accepted`; `DEC-02` `vector(1536)` and `DEC-04` Vercel `sin1` + Neon `ap-southeast-1` confirmed; `BLK-01` school-validation deferral confirmed with markers preserved. `M01` remains not started.

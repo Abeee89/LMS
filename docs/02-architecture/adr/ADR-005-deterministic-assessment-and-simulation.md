@@ -1,7 +1,8 @@
 # ADR-005: Deterministic Assessment Scoring & Shared Simulation Engine
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-24
+- **Ratified**: 2026-12-25 (C00-04 human approval)
 
 ## Context
 MCQ grading must be 100% deterministic (`FR-ASSESS-003`, `NFR-REL-001`), and interactive electrical simulations must update at ≥ 30 FPS (`NFR-PERF-002`) with physically accurate equations.

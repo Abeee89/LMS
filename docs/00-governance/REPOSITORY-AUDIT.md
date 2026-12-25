@@ -26,7 +26,7 @@ Superseded Stage-0 empty `.gitkeep` placeholders (`05-ux-ui`, `06-ai-simulation`
 | :--- | :---: | :--- |
 | `docs/00-governance/` | `8` | Governance, audit, standards, status, blockers & `3` templates |
 | `docs/01-discovery/` | `9` | Complete (Preserved untouched) |
-| `docs/02-architecture/` | `11` | `6` architecture docs + `5` ADRs in `adr/` (Preserved untouched) |
+| `docs/02-architecture/` | `11` | `6` architecture docs + `5` ADRs in `adr/` (`ADR` statuses ratified `Accepted` 2026-12-25; otherwise preserved untouched) |
 | `docs/03-data/` | `8` | Complete (Preserved untouched) |
 | `docs/04-api/` | `5` | Complete (Preserved untouched) |
 | `docs/05-ux/` | `8` | Complete (Sitemap, User Flows, Wireframes, Design System, Components, Responsive, A11y) |
@@ -34,6 +34,6 @@ Superseded Stage-0 empty `.gitkeep` placeholders (`05-ux-ui`, `06-ai-simulation`
 | `docs/07-simulation/` | `13` | `4` core simulation docs + `9` module specs (`SIM-01`–`SIM-09`) |
 | `docs/08-workflow/` | `10` | Complete (original 8 workflow docs + `AI-AGENT-WORKFLOW.md` & `PLAN-BUILD-TEST-WORKFLOW.md`) |
 | `docs/09-specifications/` | `4` | Complete (`FEATURE`, `MODULE`, `SIMULATION`, `API` spec templates) |
-| `docs/10-tasks/` | `18` | Roadmap (`M00`–`M15`), Tasks, Progress, Blockers, Log & `milestones/M00/` (`13` files) |
+| `docs/10-tasks/` | `20` | Roadmap (`M00`–`M15`), Tasks, Progress, Blockers, Log, and `milestones/M00/` (`15` files including C00-04 validation, QA, and review reports) |
 | `docs/11-quality/` | `8` | Complete (`SECURITY-CHECKLIST.md` preserved untouched + `7` QA plans) |
 | `docs/12-deployment/` | `7` | Complete (Deployment, Env, Migration, Backup/Restore, Monitoring, Runbook, Incident Response) |

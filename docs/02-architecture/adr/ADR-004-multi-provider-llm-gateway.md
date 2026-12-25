@@ -1,7 +1,8 @@
 # ADR-004: Multi-Provider LLM Gateway with Automatic Fallback
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-24
+- **Ratified**: 2026-12-25 (C00-04 human approval)
 
 ## Context
 AI Tutor, RAG embeddings, and diagnostic feedback must not depend on a single LLM vendor (`FR-AI-002`, `NFR-REL-002`).
