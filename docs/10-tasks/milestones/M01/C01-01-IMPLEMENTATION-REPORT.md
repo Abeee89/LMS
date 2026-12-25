@@ -34,22 +34,22 @@ Implemented only the `C01-01` Neon PostgreSQL foundation scope: server-side data
 - `DATABASE_URL` is validated as the pooled runtime connection; `DIRECT_DATABASE_URL` is validated as the direct migration connection.
 - Both values require `postgres:`/`postgresql:` protocol, host, credentials, database name, and `sslmode=require`.
 - `.env.example` contains `USER`/`PASSWORD`/`POOLED_HOST`/`DIRECT_HOST` placeholders; `.env` remains ignored by `.gitignore`.
-- No `package.json`, lockfile, `tsconfig.json`, Drizzle configuration, schema, migration, or seed file was created; `C01-02` remains not started.
-- `src/lib/env.ts` imports `zod`; the project dependency/tooling baseline is intentionally deferred to `C01-02` per approved chapter scope.
+- At C01-01 completion, no `package.json`, lockfile, `tsconfig.json`, Drizzle configuration, schema, migration, or seed file existed. `C01-02` subsequently added the minimal TypeScript/Drizzle/Neon baseline without changing C01-01's env contract.
+- `src/lib/env.ts` imports `zod`; the approved project dependency baseline is now installed by `C01-02`.
 
 ## 6. Tests Executed
 
 | Check | Command / Method | Result |
 | :--- | :--- | :---: |
-| Environment validation | Ephemeral Node 24/Zod harness executing a temporary copy of `src/lib/env.ts`; tested valid placeholders, missing env, malformed URL, wrong protocol, missing `sslmode=require`, missing credentials, and secret non-leak | **PASS** (7 assertions) |
+| Environment validation | Node 24 type-stripping harness importing `src/lib/env.ts` with project `zod@4.6.7`; tested valid placeholders, missing env, malformed URL, wrong protocol, missing `sslmode=require`, missing credentials, and secret non-leak | **PASS** (7 assertions) |
 | Secret/config guards | Node static checks for `.env.example`, `.gitignore`, server-only env module, and strategy controls | **PASS** |
-| Connectivity preflight | Checked `DATABASE_URL`/`DIRECT_DATABASE_URL` presence and driver availability | **BLOCKED** — variables unset; `C01-02` driver not installed |
+| Connectivity preflight | Checked `DATABASE_URL`/`DIRECT_DATABASE_URL` presence and `C01-02` client availability | **BLOCKED** — no real credentials; client exists but cannot connect to an isolated database |
 
 ## 7. Known Issues
 
-- `BLK-M01-03`: Actual Neon connectivity is **BLOCKED**; no isolated Neon development/test credentials are present and the approved driver is not installed until `C01-02`.
+- `BLK-M01-03`: Actual Neon connectivity is **BLOCKED**; no isolated Neon development/test credentials are present. The approved client exists from `C01-02`.
 - `BLK-M01-01`: `M00` remains `PARTIAL` / closure withheld in `PROGRESS.md`; `C01-01` was explicitly authorized by the human owner, but no separate M00 waiver text has been recorded.
-- `src/lib/env.ts` imports `zod`, but `C01-01` did not install project dependencies. `C01-02` must add the approved dependency/tooling baseline before project typecheck/runtime use.
+- `src/lib/env.ts` imports `zod`; `C01-02` added the approved dependency/tooling baseline. C01-01 implementation remains awaiting human approval.
 
 ## 8. Documentation Updated
 
@@ -60,7 +60,7 @@ Implemented only the `C01-01` Neon PostgreSQL foundation scope: server-side data
 ## 9. Deviations from Approved Planning
 
 - No approved schema, migration, seed, or application scope was changed.
-- `C01-01` tests were executed with an ephemeral Zod test harness because the project dependency/tooling baseline belongs to `C01-02`; no project dependency files were added.
+- C01-01 initial tests used an ephemeral Zod harness before C01-02 installed dependencies; tests were rerun with the project `zod@4.6.7` after C01-02.
 
 ## 10. Acceptance Criteria Status
 
