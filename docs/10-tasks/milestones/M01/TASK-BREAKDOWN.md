@@ -50,10 +50,10 @@
 
 ## 3. Decision & Blocker Gates Before Specific Tasks
 
-- `DEC-M01-01` must be resolved before `T-C01-03A-01` and any enum/status schema task.
+- `DEC-M01-01` — **RESOLVED 2026-12-25**: human approved native `pgEnum` per data dictionary (see `RISKS-AND-BLOCKERS.md` §5).
 - `DEC-M01-02` must be resolved before `T-C01-03C-02` and any use of undefined tables (`accounts`, `verifications`, `llm_provider_configs`, `ai_request_logs`, `learning_events`, `objective_progress`).
 - `DEC-M01-03` must be resolved before `C01-02`/Build starts because the roadmap currently assigns database work to `M02`.
-- `DEC-M01-04` must be resolved before `T-C01-03A-02`/`03` for `class_members` naming and auth schema alignment.
+- `DEC-M01-04` — **RESOLVED 2026-12-25**: human approved `class_members` naming; `accounts`/`verifications` remain excluded under `DEC-M01-02` (see `RISKS-AND-BLOCKERS.md` §5).
 - `DEC-M01-05` must be resolved before `T-C01-02-01` dependency installation.
 - `BLK-M01-01` (M00 gate) must be resolved or explicitly waived before any Build task.
 - `BLK-M01-02` is recorded; use `SEED-DATA-STRATEGY.md` unless the missing required path is restored.

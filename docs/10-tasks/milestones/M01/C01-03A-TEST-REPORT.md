@@ -3,7 +3,8 @@
 - **Milestone**: `M01` — Database Foundation
 - **Chapter**: `C01-03A` — Identity, Classroom & Curriculum Schema
 - **Test Date**: 2026-12-25
-- **Final Status**: **`PARTIAL`** — schema/type/metadata validation passed; live database constraint enforcement is `BLOCKED` without isolated Neon credentials; no migration was generated or executed.
+- **Final Status**: **`PARTIAL`** — schema/type/metadata validation passed; live database constraint enforcement is `BLOCKED` without isolated Neon credentials; no migration was generated or executed; human approval recorded 2026-12-25.
+- **Test Plan**: `test/test_C01-03.md` (current C01-03A test plan; content identical to the former `test/test_C01-03A.md`)
 
 ## 1. Test Execution Summary
 
@@ -78,10 +79,10 @@ BLOCKED: no isolated Neon credentials; no migration generated or applied.
 
 1. Approved identity/classroom/curriculum/simulation tables match ERD/data dictionary/constraints — **PASS** (static Drizzle metadata; live DB introspection `BLOCKED`).
 2. Approved FK/unique/check/index rules are enforced and verified on isolated test DB — **PARTIAL / BLOCKED**: metadata verified; live DB enforcement `BLOCKED` by `BLK-M01-03`.
-3. `accounts`/`verifications` are not invented; enum and `class_members` naming decisions are recorded — **PASS** (implementation follows `pgEnum` from `DATA-DICTIONARY.md` and approved `class_members` naming; recorded in implementation report; chapter approval pending).
+3. `accounts`/`verifications` are not invented; enum and `class_members` naming decisions are recorded — **PASS** (implementation follows `pgEnum` from `DATA-DICTIONARY.md` and approved `class_members` naming; human approval recorded 2026-12-25 in `RISKS-AND-BLOCKERS.md` §5).
 4. Schema exports cleanly and typechecks — **PASS**.
-5. Human approval of C01-03A — **PENDING**.
+5. Human approval of C01-03A — **APPROVED 2026-12-25** (live DB enforcement still `BLOCKED` by `BLK-M01-03`).
 
 ## 5. Gate Status
 
-`C01-03A` implementation and static schema validation are complete. The chapter remains **PARTIAL** because live database enforcement/index/class-isolation tests are `BLOCKED` by missing isolated Neon credentials (`BLK-M01-03`), and human approval is pending. **Do not start `C01-03B`, `C01-03C`, `C01-04`, or `C01-05` until human approval.**
+`C01-03A` implementation and static schema validation are complete and the chapter is human-approved (2026-12-25). `TC-C01-03A-06` remains **BLOCKED** by missing isolated Neon credentials (`BLK-M01-03`) and is recorded as a known limitation. `C01-03B`, `C01-03C`, `C01-04`, and `C01-05` remain not approved and not started.

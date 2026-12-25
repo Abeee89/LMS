@@ -36,10 +36,10 @@ flowchart TB
 | Item | Type | Depends On / Required Action | Blocks | Status / Evidence |
 | :---: | :---: | :--- | :--- | :--- |
 | `BLK-M01-01` | Blocker | M00 remediation/re-validation and closure, or explicit human waiver | All M01 Build | M00 currently `PARTIAL`; closure withheld; `RM00-01` awaiting approval; `RM00-02`–`07` not started |
-| `DEC-M01-01` | Decision | Confirm native `pgEnum` approval per data dictionary or approve `text` + `CHECK` deviation | `C01-03A`, `C01-03B`, `C01-03C` | Open |
+| `DEC-M01-01` | Decision | Confirm native `pgEnum` approval per data dictionary or approve `text` + `CHECK` deviation | `C01-03A`, `C01-03B`, `C01-03C` | **Resolved 2026-12-25 — human approved native `pgEnum`** (see `RISKS-AND-BLOCKERS.md` §5) |
 | `DEC-M01-02` | Decision | Approve complete definitions for missing/incomplete tables | `C01-03C` conditional tables; `C01-04`/`C01-05` if affected | Open |
 | `DEC-M01-03` | Decision | Approve roadmap/task-ID reconciliation for M01 Database Foundation vs approved roadmap M01/M02 | All Build chapters | Open |
-| `DEC-M01-04` | Decision | Resolve `class_members` vs `class_enrollments` and Better Auth `accounts`/`verifications` alignment | `C01-03A` | Open |
+| `DEC-M01-04` | Decision | Resolve `class_members` vs `class_enrollments` and Better Auth `accounts`/`verifications` alignment | `C01-03A` | **Resolved 2026-12-25 — human approved `class_members`; `accounts`/`verifications` excluded under `DEC-M01-02`** |
 | `DEC-M01-05` | Decision | Confirm `pnpm`/minimal tooling bootstrap baseline | `C01-02` | Open; no package manager config exists |
 | `BLK-M01-02` | Blocker/Doc gap | Restore or confirm use of `SEED-DATA-STRATEGY.md` instead of missing `SEED-STRATEGY.md` | `C01-05` planning reference | Missing required path reported; actual file exists and used |
 | `BLK-M01-03` | Blocker | Provide isolated Neon dev/test branch/credentials and `pgvector` capability | `C01-02` connectivity, `C01-04`, `C01-05` | Open |

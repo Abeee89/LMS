@@ -2,7 +2,7 @@
 
 **Last Updated**: 2026-12-25  
 **Thesis Title**: *"Pengembangan Web E-Learning Dasar Listrik Berbantuan AI Generatif di SMK Nasional Berbah"*  
-**Overall Phase**: `M00` Foundation (`PARTIAL`; closure withheld) + `M01` Database Foundation (`C01-01` and `C01-02` approved; `C01-03A` implemented/tested — awaiting human approval; live DB validation `BLOCKED`) — no application features implemented
+**Overall Phase**: `M00` Foundation (`PARTIAL`; closure withheld) + `M01` Database Foundation (`C01-01`, `C01-02`, `C01-03A` approved; `C01-03B/C` not started; live DB validation `BLOCKED`) — no application features implemented
 
 ## 1. Planning Stages (`0`–`8`)
 
@@ -24,7 +24,7 @@
 | Milestone | Title | Progress | Status |
 | :---: | :--- | :---: | :--- |
 | `M00` | Project Foundation (`C00-01`–`C00-04`) | 4/4 chapters | **PARTIAL** — chapter test/validation reports recorded `PASS`; final milestone validation found unresolved high-severity review/workflow findings; closure withheld pending remediation and re-validation |
-| `M01` | Database Foundation (requested scope; `C01-01`–`C01-05`) | 2/7 chapters approved; `C01-03A` awaiting approval | **In Progress** — `C01-01` and `C01-02` human-approved; `C01-03A` schema implemented with typecheck/schema metadata tests PASS and live DB enforcement `BLOCKED` (`BLK-M01-03`); awaiting human approval; `C01-03B/C`, `C01-04`, and `C01-05` not started |
+| `M01` | Database Foundation (requested scope; `C01-01`–`C01-05`) | 3/7 chapters approved; `C01-03B/C` not started | **In Progress** — `C01-01`, `C01-02`, and `C01-03A` human-approved (`DEC-M01-01`/`DEC-M01-04` resolved 2026-12-25); `C01-03A` live DB enforcement `BLOCKED` (`BLK-M01-03`); `C01-03B/C`, `C01-04`, and `C01-05` not started |
 | `M02`–`M15` | Application Build & Launch Milestones | 0% | Not Started (`M01` chapter gate pending) |
 
 ## 3. Milestone `M00` Chapter Status
@@ -41,7 +41,7 @@
 | Chapter | Status | Notes |
 | :---: | :---: | :--- |
 | `RM00-01` | **Implementation complete; human approval pending** | Reconciled workflow docs to `PLAN-BUILD-TEST-WORKFLOW.md` as single authoritative canonical workflow/gate model; `T-RM00-01-01`–`05` PASS via `RM00-01-TEST-REPORT.md`; `FND-M00-01` remains open pending review/approval. |
-| `RM00-02`–`RM00-07` | **Not Started** | Awaiting human approval of `RM00-01`; `M00` remains `PARTIAL` with closure withheld. `M01 / C01-01` and `C01-02` were explicitly authorized, implemented, and human-approved separately; `C01-03A` was authorized separately and is awaiting human approval. |
+| `RM00-02`–`RM00-07` | **Not Started** | Awaiting human approval of `RM00-01`; `M00` remains `PARTIAL` with closure withheld. `M01 / C01-01` and `C01-02` were explicitly authorized, implemented, and human-approved separately; `C01-03A` was authorized separately, implemented, and human-approved 2026-12-25 (live DB validation still `BLOCKED`). |
 
 ## 5. Milestone `M01` Chapter Status
 
@@ -49,5 +49,5 @@
 | :---: | :--- | :---: | :--- |
 | `C01-01` | Neon PostgreSQL Foundation | **Approved — connectivity `BLOCKED`** | Implemented `.env.example`, `src/lib/env.ts`, connection strategy, and test plan/report. Configuration/secret tests **PASS**; actual connectivity **BLOCKED** (no isolated Neon credentials). |
 | `C01-02` | Drizzle ORM & Tooling Setup | **Approved — connectivity `BLOCKED`** | Added strict TS/Drizzle/Neon tooling, `drizzle.config.ts`, `src/db/index.ts`, schema barrel, and scripts. Typecheck/config/migration-generation validation/safety guards **PASS**; connectivity **BLOCKED** without isolated Neon credentials. |
-| `C01-03A` | Identity, Classroom & Curriculum Schema | **PARTIAL — awaiting approval** | Implemented approved Drizzle schema for 11 tables and 6 enums with constraints/indexes/exports. `pnpm typecheck` PASS; `pnpm test` 13/13 PASS; `pnpm db:check` PASS. Live DB FK/unique/check/index/class-isolation enforcement **BLOCKED** (`BLK-M01-03`); no migration generated or executed. |
-| `C01-03B/C`, `C01-04`, `C01-05` | Remaining schema, migration workflow, seed | **Not Started** | Awaiting explicit human approval of `C01-03A`; do not proceed. |
+| `C01-03A` | Identity, Classroom & Curriculum Schema | **Approved — live DB verification `BLOCKED`** | Implemented approved Drizzle schema for 11 tables and 6 enums with constraints/indexes/exports. `pnpm typecheck` PASS; `pnpm test` 13/13 PASS; `pnpm db:check` PASS; generated DDL reviewed. Human approval recorded 2026-12-25 (`DEC-M01-01` native `pgEnum`, `DEC-M01-04` `class_members`). Live DB FK/unique/check/index/class-isolation enforcement `BLOCKED` (`BLK-M01-03`); no migration generated or executed. |
+| `C01-03B/C`, `C01-04`, `C01-05` | Remaining schema, migration workflow, seed | **Not Started** | `C01-03B` (assessment/AI/RAG) is the next eligible chapter pending explicit human authorization; `C01-03C` follows it. `C01-04` is blocked by incomplete schema slices, `BLK-M01-03`, and open `DEC-M01-02`–`DEC-M01-05`. |

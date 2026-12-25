@@ -3,7 +3,7 @@
 - **Milestone**: `M01` — Database Foundation
 - **Chapter**: `C01-03A`
 - **Date**: 2026-12-25
-- **Status**: **Partial — implementation complete; static validation PASS; live database enforcement `BLOCKED`; awaiting human approval**
+- **Status**: **Approved — human approval recorded 2026-12-25; live database enforcement `BLOCKED` (`BLK-M01-03`)**
 
 ## 1. Summary
 
@@ -25,7 +25,7 @@ Implemented the approved C01-03A Drizzle schema slice for identity, classroom, c
 - `src/db/schema/curriculum.ts` — `subjects`, `learning_objectives`, `learning_modules`, and `learning_materials` tables.
 - `src/db/schema/simulation.ts` — `simulations` and `simulation_attempts` tables.
 - `test/schema.test.mjs` — Drizzle schema metadata regression tests (no database connection).
-- `test/test_C01-03A.md` — C01-03A test plan.
+- `test/test_C01-03.md` — C01-03A test plan (current path; formerly `test/test_C01-03A.md`).
 - `docs/10-tasks/milestones/M01/C01-03A-IMPLEMENTATION-REPORT.md` — this report.
 - `docs/10-tasks/milestones/M01/C01-03A-TEST-REPORT.md` — C01-03A test report.
 
@@ -73,7 +73,7 @@ Implemented the approved C01-03A Drizzle schema slice for identity, classroom, c
 
 - `docs/10-tasks/PROGRESS.md` — M01/C01-01/C01-02 approval state and C01-03A implementation/test/blocker status.
 - `docs/10-tasks/IMPLEMENTATION-LOG.md` — appended C01-03A Build/test entry.
-- `test/test_C01-03A.md` — C01-03A test plan and execution statuses.
+- `test/test_C01-03.md` — C01-03A test plan and execution statuses (current path).
 - `docs/10-tasks/milestones/M01/C01-03A-TEST-REPORT.md` — executed test evidence and acceptance status.
 - `docs/10-tasks/milestones/M01/C01-03A-IMPLEMENTATION-REPORT.md` — this report.
 
@@ -89,8 +89,8 @@ Implemented the approved C01-03A Drizzle schema slice for identity, classroom, c
 - [ ] Approved FK/unique/check/index rules are enforced and verified on isolated test DB — **PARTIAL / BLOCKED**: metadata verified; live DB enforcement blocked by `BLK-M01-03`.
 - [x] `accounts`/`verifications` are not invented; enum and `class_members` naming decisions are recorded — **PASS** (see §5).
 - [x] Schema exports cleanly and typechecks — **PASS**.
-- [ ] Human approval of C01-03A — **PENDING**.
+- [x] Human approval of C01-03A — **APPROVED 2026-12-25** (approved as-is: native `pgEnum` per `DEC-M01-01`, `class_members` per `DEC-M01-04`).
 
 ## 11. Remaining Tasks / Next Gate
 
-Human review and approval of `C01-03A` is required before advancing. Provide isolated Neon dev/test credentials to unblock live database constraint/index/class-isolation verification (`BLK-M01-03`). Do not start `C01-03B`, `C01-03C`, `C01-04`, or `C01-05` until explicitly approved.
+Human approval of `C01-03A` recorded 2026-12-25. Still open: isolated Neon dev/test credentials to unblock live database constraint/index/class-isolation verification (`BLK-M01-03`). `C01-03B`, `C01-03C`, `C01-04`, and `C01-05` remain not approved and not started.
