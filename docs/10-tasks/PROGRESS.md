@@ -27,6 +27,13 @@
 | `M01` | Database Foundation (requested scope; `C01-01`–`C01-05`) | 3/7 chapters approved; `C01-03B/C` not started | **In Progress** — `C01-01`, `C01-02`, and `C01-03A` human-approved (`DEC-M01-01`/`DEC-M01-04` resolved 2026-12-25); `C01-03A` live DB enforcement `BLOCKED` (`BLK-M01-03`); `C01-03B/C`, `C01-04`, and `C01-05` not started |
 | `M02`–`M15` | Application Build & Launch Milestones | 0% | Not Started (`M01` chapter gate pending) |
 
+## 2B. Milestone `M02` Chapter Status
+
+| Chapter | Title | Status | Notes |
+| :---: | :--- | :---: | :--- |
+| `C02-01` | Authentication Architecture & Database Compatibility | **REJECTED — Code Review; not approved** | Test Mode 2026-12-25: `C02-01-TEST-REPORT.md` recorded `DEF-C02-01-01` (Critical: `.env.example` credential-bearing URLs), `DEF-C02-01-02` (High: `ADR-006` and mapping deliverables absent), `DEF-C02-01-03` (Medium: `accounts`/`verifications` undefined, `DEC-M01-02` open). Code Review `C02-01-CODE-REVIEW.md` verdict **REJECTED**: `FND-C02-01-01` Critical, `FND-C02-01-02` High, `FND-C02-01-03` High. Baseline `pnpm typecheck` PASS; `pnpm test` 13/13 PASS; `pnpm db:check` PASS; no C02-01 implementation. Build blocked at entry gates (`BLK-M02-01`/`BLK-M02-02`, M02 plan approval not recorded). |
+| `C02-02`–`C02-06` | Remaining M02 chapters | **Not Started** | Must not begin before `C02-01` approval and entry gates. |
+
 ## 3. Milestone `M00` Chapter Status
 
 | Chapter | Title | Test Status | Notes |

@@ -1,7 +1,7 @@
 # Milestone M02 Test & Verification Plan
 
 > [!IMPORTANT]
-> **Execution Status**: **NOT RUN — planning only**. No test, dependency install, migration, connectivity, or auth check was executed while creating this plan. Build/Test Mode must record actual outcomes as `PASS`, `FAIL`, `PARTIAL`, `BLOCKED`, `NOT RUN`, or `DEFERRED`.
+> **Execution Status**: **C02-01 Test Mode executed 2026-12-25 — `T-M02-01`/`T-M02-02` FAIL; `C02-02`–`C02-06` NOT RUN.** See `C02-01-TEST-REPORT.md`. No test may be marked `PASS` without execution evidence.
 
 ## 1. Test Environment Rules
 
@@ -15,8 +15,8 @@
 
 | Test ID | Chapter | Category | Procedure / Expected Evidence | Pass Criterion | Status |
 | :--- | :---: | :--- | :--- | :--- | :---: |
-| `T-M02-01` | `C02-01` | Better Auth mapping | Inspect ADR-006 and field-mapping table for `users`/`sessions` → Better Auth models. | Every Better Auth required field mapped or explicit approved schema addendum; no invented columns. | **NOT RUN** |
-| `T-M02-02` | `C02-01` | Driver compatibility | Review ADR-006 driver recommendation (`neon-http` vs `neon-serverless`/`pg`). | Transaction capability requirement addressed; no unapproved dependency implied. | **NOT RUN** |
+| `T-M02-01` | `C02-01` | Better Auth mapping | Inspect ADR-006 and field-mapping table for `users`/`sessions` → Better Auth models. | Every Better Auth required field mapped or explicit approved schema addendum; no invented columns. | **FAIL** |
+| `T-M02-02` | `C02-01` | Driver compatibility | Review ADR-006 driver recommendation (`neon-http` vs `neon-serverless`/`pg`). | Transaction capability requirement addressed; no unapproved dependency implied. | **FAIL** |
 | `T-M02-03` | `C02-02` | Auth env validation | Run env validator with missing/short `BETTER_AUTH_SECRET`, invalid `BETTER_AUTH_URL`/`APP_ORIGIN`, valid placeholders. | Fail-fast; no secret in error output. | **NOT RUN** |
 | `T-M02-04` | `C02-02` | Typecheck & handler resolution | Run `pnpm typecheck` and Better Auth handler route resolution. | Zero TS errors; route compiles. | **NOT RUN** |
 | `T-M02-05` | `C02-02` | Cookie/CSRF config inspection | Verify `HttpOnly`, `Secure` (prod), `SameSite=Lax`, trusted origin config. | Matches `AUTH-RBAC.md` §1–§2. | **NOT RUN** |
@@ -51,3 +51,10 @@
 - Record exact commands, environment (isolated branch name/SHA without credentials), and observed output per test.
 - Defects get IDs `DEF-C02-xx-01`, severity, reproduction; unresolved Critical/High findings block chapter approval.
 - No test may be marked `PASS` without execution evidence.
+
+## 5. Chapter Test Execution Summary
+
+| Chapter | Test Report | Executed | Status | Notes |
+| :---: | :--- | :---: | :---: | :--- |
+| `C02-01` | `C02-01-TEST-REPORT.md` | 2026-12-25 | **FAIL** | `T-M02-01`/`T-M02-02` FAIL (no `ADR-006`/mapping); env placeholder check FAIL (`DEF-C02-01-01`); baseline `pnpm typecheck`, `pnpm test` 13/13, `pnpm db:check` PASS; live DB BLOCKED (`BLK-M01-03`). |
+| `C02-02`–`C02-06` | — | — | **NOT RUN** | Not started. |
