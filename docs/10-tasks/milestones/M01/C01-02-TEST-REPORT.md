@@ -16,7 +16,7 @@
 | `TC-C01-02-05` | Schema barrel and migration boundary | Empty schema barrel; no SQL migrations; generation validation succeeds. | Schema barrel has no tables; `drizzle-kit generate` reported `0 tables` and no changes; no SQL migration created/executed. | **PASS** | `pnpm db:generate`; `src/db/schema/index.ts` |
 | `TC-C01-02-06` | Safety and scope guard | No `drizzle-kit push`, no hardcoded secrets, no C01-03 files. | Static guards passed; `.env` absent; `.env.example` placeholders only. | **PASS** | Node static guard checks |
 | — | Linting | Run configured lint script. | No lint script or lint configuration exists in the C01-02 tooling baseline. | **NOT RUN** | `package.json` has no `lint` script |
-| — | Unit tests | Run configured unit test script. | No unit test runner/config exists in the C01-02 tooling baseline. | **NOT RUN** | `package.json` has no `test` script |
+| — | Unit tests | Run configured unit test script. | `pnpm test` passed 5/5 env validator regression tests, including duplicate `sslmode` rejection and runtime/migration selector isolation. | **PASS** | `pnpm test` |
 
 ## 2. Observed Evidence
 
@@ -72,7 +72,7 @@ BLOCKED: no isolated Neon credentials; real connection not attempted.
 @neondatabase/serverless@1.2.2
 drizzle-orm@0.45.4
 zod@4.6.7
-@types/node@26.6.12
+@types/node@24.19.5
 drizzle-kit@0.31.11
 typescript@7.1.2
 ```
@@ -81,7 +81,10 @@ typescript@7.1.2
 
 | Defect ID | Description | Resolution | Status |
 | :--- | :--- | :--- | :---: |
-| — | No implementation defect found in C01-02 tooling/config scope. | N/A | — |
+| `CR-01` | Duplicate `sslmode` query parameters could bypass validation. | Validator now requires exactly one `sslmode=require`; regression test added. | **RESOLVED** |
+| `CR-02` | Runtime/migration consumers required both database URLs. | Dedicated runtime/migration parsers added; client/config select only their own URL. | **RESOLVED** |
+| `CR-03` | Env validation had no committed automated tests. | Added `test/env.test.mjs` and `pnpm test`; 5/5 passing. | **RESOLVED** |
+| `CR-04` | No explicit `server-only` runtime guard. | Deferred until Next.js/server-only dependency approval; no client imports exist. | **OPEN (LOW)** |
 | `BLK-M01-03` | Connectivity smoke cannot run without isolated Neon credentials. | Recorded as `BLOCKED`; no connection fabricated; no production resource created. | **OPEN** |
 
 ## 5. Acceptance Criteria Status (`C01-02`)
@@ -90,8 +93,32 @@ typescript@7.1.2
 2. `drizzle.config.ts` resolves approved schema/migration paths and env variables — **PASS**.
 3. Connectivity smoke succeeds on isolated dev/test database or is recorded `BLOCKED` with evidence — **BLOCKED with evidence**.
 4. No schema tables or migrations exist yet — **PASS** (empty schema barrel; empty Drizzle journal metadata only; no SQL migration).
-5. Human approval — **PENDING**.
+5. Human approval — code-review remediation approved; final chapter acceptance remains **PENDING** connectivity evidence and approval.
 
 ## 6. Gate Status
 
-`C01-02` implementation and non-connectivity tests are complete. The chapter is **PARTIAL** because the required connectivity smoke is `BLOCKED` and human approval is pending. **Do not start `C01-03A` until human approval.**
+`C01-02` implementation and non-connectivity tests are complete. The chapter is **PARTIAL** because the required connectivity smoke is `BLOCKED` and final human chapter approval is pending. **Do not start `C01-03A` until human approval.**
+
+## 7. Post-Review Remediation Verification
+
+After approval of the combined code-review changes:
+
+```text
+$ pnpm typecheck
+typecheck_exit=0
+
+$ pnpm test
+tests 5
+pass 5
+fail 0
+test_exit=0
+
+$ pnpm db:check   # only DIRECT_DATABASE_URL set
+Everything's fine 🐶🔥
+migration_only_db_check_exit=0
+
+parseRuntimeDatabaseEnv() with only DIRECT_DATABASE_URL set
+runtime_missing=REJECTED_SAFELY
+```
+
+Live connectivity remains `BLOCKED`; `C01-02` remains **PARTIAL** pending isolated Neon credentials and final human chapter approval.

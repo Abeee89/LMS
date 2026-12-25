@@ -4,8 +4,12 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/env.test.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:check": "drizzle-kit check"
@@ -16,7 +20,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
+    "@types/node": "^24.19.5",
     "drizzle-kit": "^0.31.11",
     "typescript": "^7.1.2"
   }

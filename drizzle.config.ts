@@ -1,8 +1,8 @@
 import { defineConfig } from "drizzle-kit";
 
-import { parseDatabaseEnv } from "./src/lib/env";
+import { parseMigrationDatabaseEnv } from "./src/lib/env";
 
-const env = parseDatabaseEnv();
+const env = parseMigrationDatabaseEnv();
 
 export default defineConfig({
   schema: "./src/db/schema/index.ts",

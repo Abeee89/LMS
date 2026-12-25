@@ -2,7 +2,7 @@
 
 - **Milestone**: `M01` — Database Foundation
 - **Chapter**: `C01-01` — Neon PostgreSQL Foundation
-- **Status**: Implemented for `C01-01`; awaiting human approval before `C01-02`
+- **Status**: Implemented for `C01-01`; `C01-02` Drizzle baseline implemented; code-review remediation applied; awaiting final chapter approval
 
 ## 1. Environment Contract
 
@@ -26,7 +26,7 @@
 
 1. Provide isolated development/test credentials in the local server environment (never in Git).
 2. Run `parseDatabaseEnv()` to validate `DATABASE_URL` and `DIRECT_DATABASE_URL` before any connection attempt.
-3. In `C01-02`, after the approved Neon/Drizzle driver is configured, run a read-only connectivity smoke query against the isolated development/test branch using the validated runtime connection.
+3. The `C01-02` Drizzle/Neon client is configured; run a read-only connectivity smoke query against the isolated development/test branch using the validated runtime connection.
 4. Record failures with safe diagnostics only: variable name, failure category, and host/database presence without passwords or full connection strings.
 5. If credentials or `pgvector` capability are unavailable, record the connectivity check as `BLOCKED` rather than `PASS`.
 6. In `C01-04`, verify `CREATE EXTENSION IF NOT EXISTS vector` and the approved HNSW index on the isolated branch before any production discussion.
@@ -41,4 +41,4 @@
 ## 5. Current Gate Status
 
 - No `.env` file or real database credentials exist in the repository.
-- Actual database connectivity remains **BLOCKED** until an isolated Neon development/test branch and credentials are provided and `C01-02` configures the approved driver.
+- Actual database connectivity remains **BLOCKED** until an isolated Neon development/test branch and credentials are provided; `C01-02` configured the approved driver and dedicated runtime/migration environment selectors.

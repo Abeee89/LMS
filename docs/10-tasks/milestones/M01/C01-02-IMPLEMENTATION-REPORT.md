@@ -46,7 +46,7 @@ Implemented the minimal TypeScript, Drizzle ORM, Drizzle Kit, and Neon serverles
 | `@neondatabase/serverless` | `1.2.2` | Neon serverless PostgreSQL driver |
 | `drizzle-orm` | `0.45.4` | Type-safe ORM and Neon HTTP adapter |
 | `zod` | `4.6.7` | Environment validation dependency from C01-01 |
-| `@types/node` | `26.6.12` | Node.js TypeScript types |
+| `@types/node` | `24.19.5` | Node.js TypeScript types |
 | `drizzle-kit` | `0.31.11` | Drizzle configuration, check, and migration generation tooling |
 | `typescript` | `7.1.2` | Strict TypeScript compiler |
 
@@ -59,7 +59,7 @@ Required server-side variables remain unchanged from C01-01:
 - `DATABASE_URL` — pooled Neon runtime connection URL (`sslmode=require`).
 - `DIRECT_DATABASE_URL` — direct Neon connection URL used by Drizzle Kit (`sslmode=require`).
 
-`src/db/index.ts` reads `DATABASE_URL` through `parseDatabaseEnv()`; `drizzle.config.ts` reads `DIRECT_DATABASE_URL` through `parseDatabaseEnv()`. `.env.example` contains placeholders only; `.env` is absent and ignored. No credentials are hardcoded or logged.
+`src/db/index.ts` reads `DATABASE_URL` through `parseRuntimeDatabaseEnv()`; `drizzle.config.ts` reads `DIRECT_DATABASE_URL` through `parseMigrationDatabaseEnv()`. The full `parseDatabaseEnv()` contract remains available for callers requiring both variables. `.env.example` contains placeholders only; `.env` is absent and ignored. No credentials are hardcoded or logged.
 
 ## 7. Commands Executed
 

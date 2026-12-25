@@ -46,29 +46,38 @@ function postgresConnectionUrl(fieldName: string) {
         });
       }
 
-      if (parsed.searchParams.get("sslmode") !== "require") {
+      const sslmodes = parsed.searchParams.getAll("sslmode");
+      if (sslmodes.length !== 1 || sslmodes[0] !== "require") {
         context.addIssue({
           code: "custom",
-          message: `${fieldName} must include sslmode=require`,
+          message: `${fieldName} must include sslmode=require as its only sslmode value`,
         });
       }
     });
 }
+
+export const runtimeDatabaseEnvSchema = z.object({
+  DATABASE_URL: postgresConnectionUrl("DATABASE_URL"),
+});
+
+export const migrationDatabaseEnvSchema = z.object({
+  DIRECT_DATABASE_URL: postgresConnectionUrl("DIRECT_DATABASE_URL"),
+});
 
 export const databaseEnvSchema = z.object({
   DATABASE_URL: postgresConnectionUrl("DATABASE_URL"),
   DIRECT_DATABASE_URL: postgresConnectionUrl("DIRECT_DATABASE_URL"),
 });
 
+export type RuntimeDatabaseEnv = z.infer<typeof runtimeDatabaseEnvSchema>;
+export type MigrationDatabaseEnv = z.infer<typeof migrationDatabaseEnvSchema>;
 export type DatabaseEnv = z.infer<typeof databaseEnvSchema>;
 
-export function parseDatabaseEnv(
-  source: Record<string, string | undefined> = process.env,
-): DatabaseEnv {
-  const result = databaseEnvSchema.safeParse({
-    DATABASE_URL: source.DATABASE_URL,
-    DIRECT_DATABASE_URL: source.DIRECT_DATABASE_URL,
-  });
+function parseEnvSchema<T extends z.ZodTypeAny>(
+  schema: T,
+  source: Record<string, string | undefined>,
+): z.infer<T> {
+  const result = schema.safeParse(source);
 
   if (!result.success) {
     const details = result.error.issues
@@ -82,4 +91,22 @@ export function parseDatabaseEnv(
   }
 
   return result.data;
+}
+
+export function parseDatabaseEnv(
+  source: Record<string, string | undefined> = process.env,
+): DatabaseEnv {
+  return parseEnvSchema(databaseEnvSchema, source);
+}
+
+export function parseRuntimeDatabaseEnv(
+  source: Record<string, string | undefined> = process.env,
+): RuntimeDatabaseEnv {
+  return parseEnvSchema(runtimeDatabaseEnvSchema, source);
+}
+
+export function parseMigrationDatabaseEnv(
+  source: Record<string, string | undefined> = process.env,
+): MigrationDatabaseEnv {
+  return parseEnvSchema(migrationDatabaseEnvSchema, source);
 }

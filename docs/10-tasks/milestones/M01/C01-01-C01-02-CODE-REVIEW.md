@@ -5,7 +5,7 @@
 - **Review date**: 2026-12-25
 - **Reviewer role**: Senior Database Architect / Senior Software Engineer / Security Reviewer
 - **Repository baseline**: branch `main`, HEAD `5040d87`, clean worktree
-- **Overall result**: **Changes requested**
+- **Overall result**: **Changes requested at initial review; requested changes implemented after human approval — see §6**
 
 ## 1. Review Scope
 
@@ -116,3 +116,33 @@ Fix `CR-01` before approval because it weakens the required `sslmode=require` se
 C01-02's structure and tooling are aligned with the approved architecture, but it depends on the shared C01-01 env validator containing `CR-01`, and both `src/db/index.ts` and `drizzle.config.ts` exhibit `CR-02`. Resolve the shared findings first, then re-run typecheck, Drizzle config validation, missing/invalid-env checks, and migration-generation validation. `CR-03`–`CR-05` should be recorded as follow-up quality/tooling items; `CR-07`/`CR-08` require disposition only.
 
 **No fixes were implemented during this review. No approved architecture was changed, chapter scope was not expanded, and C01-03 was not started.**
+
+## 6. Post-Review Remediation (Approved)
+
+Following human approval of the requested changes, the blocking and selected quality findings were addressed without starting `C01-03`:
+
+- `CR-01` — **RESOLVED**: `src/lib/env.ts` now requires exactly one `sslmode=require` value; duplicate `sslmode` parameters are rejected. Regression test added in `test/env.test.mjs`.
+- `CR-02` — **RESOLVED**: added `parseRuntimeDatabaseEnv()` and `parseMigrationDatabaseEnv()`. `src/db/index.ts` validates only `DATABASE_URL`; `drizzle.config.ts` validates only `DIRECT_DATABASE_URL`; the full `parseDatabaseEnv()` contract remains available.
+- `CR-03` — **PARTIAL/RESOLVED FOR ENV VALIDATION**: added `pnpm test` using Node's built-in test runner and `test/env.test.mjs` (5/5 passing). Lint remains `NOT RUN` because no lint tooling is configured.
+- `CR-04` — **OPEN (LOW)**: explicit `server-only` guard deferred until the Next.js/server-only dependency baseline is approved; no client imports exist.
+- `CR-05` — **RESOLVED**: aligned `@types/node` to `^24.19.5`, added `engines.node >=24.0.0`, and regenerated `pnpm-lock.yaml`.
+- `CR-06` — **RESOLVED**: updated stale C01-02 gate wording in `C01-01-CONNECTION-STRATEGY.md`.
+- `CR-07` / `CR-08` — **INFORMATIONAL**: retained for human disposition; no code change.
+
+### Verification after remediation
+
+| Check | Result |
+| :--- | :---: |
+| `pnpm typecheck` | **PASS** |
+| `pnpm test` (5 env regression tests) | **PASS** |
+| `pnpm db:check` with only `DIRECT_DATABASE_URL` set | **PASS** |
+| `parseRuntimeDatabaseEnv()` with only `DIRECT_DATABASE_URL` set | **REJECTED SAFELY** (`DATABASE_URL` field error) |
+| Duplicate-`sslmode` URL | **REJECTED** by validator and regression test |
+| Connectivity smoke | **BLOCKED** — isolated Neon credentials unavailable |
+
+### Updated recommendations after remediation
+
+- **C01-01: APPROVE WITH MINOR ISSUES** — `CR-01`, `CR-02`, `CR-05`, and `CR-06` are resolved; `CR-04` remains a low-priority server-boundary guard.
+- **C01-02: APPROVE WITH MINOR ISSUES** — runtime/migration env selection and env regression coverage are fixed; `CR-04` remains open and live connectivity remains `BLOCKED`. Final chapter acceptance still requires isolated Neon connectivity evidence and human approval.
+
+**No C01-03 work was started.**
