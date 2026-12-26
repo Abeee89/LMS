@@ -73,3 +73,11 @@ Additional static checks (evidence only, not substitutes for required deliverabl
 ## 7. Readiness for Code Review
 
 **NOT READY.** Return to Build Mode only after human resolution of entry gates (`BLK-M02-01`, `BLK-M02-02`, `DEC-M01-02`, `DEC-M02-03`, plan approval), `ADR-006` proposal exists, and `.env.example` is remediated. Do not begin `C02-02`.
+
+## 8. Remediation Verification Addendum (2026-12-26)
+
+- **Working-tree credential file**: `.env.example` `DATABASE_URL` and `DIRECT_DATABASE_URL` now match placeholder shape (`USER:PASSWORD@HOST/DATABASE`); old values are not reproduced here. `.env` remains absent and ignored. Human owner must still rotate any real credential previously exposed; file replacement does not rotate a leaked credential or erase Git history.
+- **ADR deliverable**: `docs/02-architecture/adr/ADR-006-better-auth-schema-compatibility.md` now exists as **Proposed — Awaiting Human Approval**, with Better Auth 1.7.32 model-to-existing-schema mapping, missing-table/column gap list, proposed `DEC-M01-02` addendum, and `drizzle-orm/neon-serverless` + `@neondatabase/serverless` `Pool` driver recommendation. It is not accepted and does not authorize `C02-02`.
+- **Defect status**: `DEF-C02-01-01` file remediation applied; rotation remains open human-owner action if credentials were real. `DEF-C02-01-02` proposal prepared; still open until human acceptance and re-review. `DEF-C02-01-03` remains open (`DEC-M01-02` human decision required).
+- **Current test evidence (direct commands)**: `./node_modules/.bin/tsc --noEmit` PASS; `node --experimental-strip-types --test test/env.test.mjs test/schema.test.mjs` 13/13 PASS; `./node_modules/.bin/drizzle-kit check` PASS. Live Neon validation remains BLOCKED (`BLK-M01-03`).
+- **Verdict remains `FAIL` / not approved** for chapter acceptance: entry gates remain open, `ADR-006` is proposed rather than accepted, and `DEC-M01-02`/`DEC-M02-03` are unresolved. Re-run Test Mode after approvals.

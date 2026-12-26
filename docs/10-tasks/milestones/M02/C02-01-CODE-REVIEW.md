@@ -174,3 +174,11 @@ Not present to review: source diff for `C02-01`, `ADR-006`, field-mapping table,
 `C02-01 — Authentication Architecture & Database Compatibility` has no approved `ADR-006`, no Better Auth schema/driver mapping deliverable, no implementation to review, and an open Critical credential-hygiene defect in `.env.example`. The chapter is not ready for Code Review approval and must not advance to `C02-02`.
 
 **May `C02-02` proceed?** **No.** Human owner must remediate `FND-C02-01-01`, resolve entry gates/decisions (`BLK-M02-01`, `BLK-M02-02`, `BLK-M01-01`, `BLK-M01-03`, `DEC-M01-02`, `DEC-M02-01`–`DEC-M02-05`), re-run `C02-01` Build/Test, and then re-request Code Review.
+
+## 12. Addendum (2026-12-26) — Evidence Update; Verdict Remains REJECTED
+
+- `.env.example` in the working tree is placeholder-only for both database URLs; no values are reproduced. `FND-C02-01-01` file remediation is applied, but human-owner credential rotation remains an open action if prior values were real (Git history may retain them).
+- `docs/02-architecture/adr/ADR-006-better-auth-schema-compatibility.md` now exists as **Proposed — Awaiting Human Approval**. It contains the Better Auth 1.7.32 mapping table, missing `accounts`/`verifications`/`sessions.updated_at`/`users.image` gaps, `users.password_hash` conflict, proposed `DEC-M01-02` addendum, and transaction-capable driver recommendation (`drizzle-orm/neon-serverless` + `@neondatabase/serverless` `Pool`). `FND-C02-01-02` remains open until human acceptance and implementation.
+- `C02-01-IMPLEMENTATION-REPORT.md` has been revised to current worktree/verification state; `FND-C02-01-05` stale-claim remediation applied.
+- **Final verdict remains REJECTED.** No source, schema, migration, or dependency change was made; entry gates remain open (`BLK-M02-01`, `BLK-M02-02`, `BLK-M01-01`, `BLK-M01-03`) and `DEC-M01-02`, `DEC-M02-01`–`DEC-M02-05` remain unresolved. Re-review only after human approvals/waivers.
+- **May `C02-02` proceed? No.**

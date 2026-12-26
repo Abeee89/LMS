@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-**Last Updated**: 2026-12-25  
+**Last Updated**: 2026-12-26  
 **Thesis Title**: *"Pengembangan Web E-Learning Dasar Listrik Berbantuan AI Generatif di SMK Nasional Berbah"*  
 **Overall Phase**: `M00` Foundation (`PARTIAL`; closure withheld) + `M01` Database Foundation (`C01-01`, `C01-02`, `C01-03A` approved; `C01-03B/C` not started; live DB validation `BLOCKED`) — no application features implemented
 
@@ -31,8 +31,8 @@
 
 | Chapter | Title | Status | Notes |
 | :---: | :--- | :---: | :--- |
-| `C02-01` | Authentication Architecture & Database Compatibility | **REJECTED — Code Review; not approved** | Test Mode 2026-12-25: `C02-01-TEST-REPORT.md` recorded `DEF-C02-01-01` (Critical: `.env.example` credential-bearing URLs), `DEF-C02-01-02` (High: `ADR-006` and mapping deliverables absent), `DEF-C02-01-03` (Medium: `accounts`/`verifications` undefined, `DEC-M01-02` open). Code Review `C02-01-CODE-REVIEW.md` verdict **REJECTED**: `FND-C02-01-01` Critical, `FND-C02-01-02` High, `FND-C02-01-03` High. Baseline `pnpm typecheck` PASS; `pnpm test` 13/13 PASS; `pnpm db:check` PASS; no C02-01 implementation. Build blocked at entry gates (`BLK-M02-01`/`BLK-M02-02`, M02 plan approval not recorded). |
-| `C02-02`–`C02-06` | Remaining M02 chapters | **Not Started** | Must not begin before `C02-01` approval and entry gates. |
+| `C02-01` | Authentication Architecture & Database Compatibility | **REJECTED — Code Review; not approved** | 2026-12-26 evidence update: `.env.example` verified placeholder-only in working tree (old values not reproduced; credential rotation remains human-owner action if real). `ADR-006-better-auth-schema-compatibility.md` created as **Proposed — Awaiting Human Approval** with mapping table, `accounts`/`verifications`/`sessions.updated_at`/`users.image`/`users.password_hash` gaps, and transaction-capable driver recommendation (`drizzle-orm/neon-serverless` + `@neondatabase/serverless` `Pool`). `C02-01-TEST-REPORT.md` still records FAIL; `C02-01-CODE-REVIEW.md` still records REJECTED (`FND-C02-01-01` file remediation applied/rotation pending, `02` proposal pending acceptance, `03`/`04` open, `05` report refreshed). Direct baseline checks PASS: `./node_modules/.bin/tsc --noEmit`, `node --experimental-strip-types --test test/env.test.mjs test/schema.test.mjs` 13/13, `./node_modules/.bin/drizzle-kit check`; live DB BLOCKED. No C02-01 implementation; entry gates (`BLK-M02-01`/`BLK-M02-02`, M02 plan approval not recorded) still block. |
+| `C02-02`–`C02-06` | Remaining M02 chapters | **Not Started — C02-02 authorization blocked at gate** | 2026-12-26 recheck: `C02-01` Code Review verdict is still **REJECTED**; `ADR-006` is Proposed awaiting human approval, mapping decisions (`DEC-M01-02`, `DEC-M02-03`) unresolved; `.env.example` file remediated; M02 plan still `Planning — Awaiting Human Approval`; `BLK-M01-01`, `BLK-M01-03`, `BLK-M02-01`, `BLK-M02-02`, `DEC-M02-01`–`05` open. No C02-02 work started. |
 
 ## 3. Milestone `M00` Chapter Status
 
