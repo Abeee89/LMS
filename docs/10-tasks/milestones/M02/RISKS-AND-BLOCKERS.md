@@ -1,27 +1,27 @@
 # Milestone M02 Risks, Blockers & Unresolved Decisions
 
-> **Status**: Planning only. No decision or blocker below is resolved unless explicitly marked. `M02` Build Mode MUST NOT start until entry gates in [IMPLEMENTATION-PLAN.md](./IMPLEMENTATION-PLAN.md) §2 are approved or waived.
+> **Status (2026-12-27)**: Human-owner approvals/waivers recorded in §4. `C02-02` Build Mode implemented within approved scope; Test Mode and `C02-03` have not started. `BLK-M01-03` remains open and live-DB tests remain `BLOCKED`.
 
-## 1. Unresolved Decisions Requiring Human Sign-Off
+## 1. Decisions (Disposition Recorded 2026-12-27)
 
-| ID | Decision / Open Question | Evidence & Options | Impact / Gate |
+| ID | Decision / Open Question | Evidence & Options | Disposition / Gate |
 | :---: | :--- | :--- | :--- |
-| **`DEC-M02-01`** | **Milestone identity & renumbering** | Approved `MILESTONE-ROADMAP.md` defines `M02` as *Database Schema, Drizzle ORM, pgvector & Seed Pipeline* and `M03` as *Authentication, Server-Side RBAC & Class-Code Enrollment*. Requested `M01 — Database Foundation` absorbed roadmap `M01`/`M02`; requested `M02 — Authentication and Authorization Foundation` corresponds to roadmap `M03`. Options: (A) record renumbering (M02 auth = roadmap M03) in roadmap/trackers, or (B) keep roadmap numbering and re-label this plan `M03`. | Blocks all M02 Build/task IDs (`T-M02-*` collision with schema tasks in `TASKS.md:14-16`). |
-| **`DEC-M02-02`** | **Framework/tooling baseline for auth routes** | `package.json` has only `@neondatabase/serverless`, `drizzle-orm`, `zod`, `drizzle-kit`, `typescript`; `next`, `react`, `better-auth`, `vitest`/`playwright`/eslint are not installed; `src/app/` does not exist; `tsconfig.json` has no `jsx`/Next plugin. Options: (A) approve installing Next.js App Router + approved test/lint baseline as prerequisite, or (B) scope `C02-02`–`C02-03` to framework-neutral services and defer route handlers/UI to a later approval. | Blocks `C02-02` route handler and `C02-03` API implementation, E2E/cookie tests. |
-| **`DEC-M02-03`** | **Better Auth schema & driver compatibility** | `USER` table uses `users` with `password_hash`, `role`, `status`; session table uses `sessions.token`; Better Auth native models expect `user`/`session`/`account`/`verification` tables. `accounts`/`verifications` are not defined (`DEC-M01-02`). `src/db/index.ts` uses `drizzle-orm/neon-http` which does not support interactive transactions (needed for atomic registration/enrollment and Better Auth adapter). Options: ADR-006 decides (A) map fields via adapter configuration + switch auth DB driver to transaction-capable `neon-serverless`/`pg`, or (B) approve a data-dictionary addendum adding Better Auth tables. Do not invent definitions. | Blocks `C02-02` install/config and `C02-03` atomic registration; gated by `C02-01`. |
-| **`DEC-M02-04`** | **Rate-limit store** | `API-SPEC.md` recommends Upstash Redis in production with in-memory sliding-window local fallback; `UPSTASH_REDIS_REST_URL`/`TOKEN` in `ENVIRONMENT-VARIABLES.md`; no dependency or env validation exists. Options: (A) in-memory limiter for M02 with interface for Redis later, or (B) install/configure Upstash now. | Blocks `T-C02-06-01`; production behavior unverified without credentials. |
-| **`DEC-M02-05`** | **Teacher/Admin provisioning & first-admin bootstrap** | PRD `FR-AUTH-005`: Admin creates teacher accounts (no class code); Admin user management is roadmap `M03 Ch-03.4`; `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` in `ENVIRONMENT-VARIABLES.md` are bootstrap vars for `C01-05` seed. Options: (A) admin-created users via authenticated admin API + seed bootstrap admin, or (B) bootstrap script; specify which runs in M02 vs defer. | Blocks `T-C02-03-04`; admin API endpoint design. |
-| **`DEC-M01-02`** | **`accounts`/`verifications` definitions** | Still open from M01: `DATA-DICTIONARY.md`/`ERD.md` do not define Better Auth's `accounts`/`verifications`. Options: authorized data-dictionary addendum with exact columns/constraints, or exclude and document adapter workaround. | Blocks `C02-01` ADR decision and `C02-02` schema work; do not invent columns. |
+| **`DEC-M02-01`** | **Milestone identity & renumbering** | Approved `MILESTONE-ROADMAP.md` defines `M02` as *Database Schema, Drizzle ORM, pgvector & Seed Pipeline* and `M03` as *Authentication, Server-Side RBAC & Class-Code Enrollment*. Requested `M01 — Database Foundation` absorbed roadmap `M01`/`M02`; requested `M02 — Authentication and Authorization Foundation` corresponds to roadmap `M03`. | **RESOLVED 2026-12-27 — human owner selected renumber**: M02 auth corresponds to roadmap `M03`; recorded in `MILESTONE-ROADMAP.md` and `TASKS.md`. |
+| **`DEC-M02-02`** | **Framework/tooling baseline for auth routes** | `package.json` was database-only; `next`/`react`/Better Auth were absent; `src/app/` did not exist. Options: Next.js App Router + React baseline or defer route handlers. | **RESOLVED 2026-12-27 — human owner selected Next.js App Router/React baseline**; installed for `C02-02`. |
+| **`DEC-M02-03`** | **Better Auth schema & driver compatibility** | `accounts`/`verifications` were undefined (`DEC-M01-02`); `src/db/index.ts` uses non-transactional `neon-http`; `users.password_hash NOT NULL` conflicts with Better Auth credential storage. | **RESOLVED 2026-12-27 — `ADR-006` Accepted**: Better Auth + `@better-auth/drizzle-adapter`, `drizzle-orm/neon-serverless` + `Pool`, `transaction: true`, schema addendum implemented in Drizzle. |
+| **`DEC-M02-04`** | **Rate-limit store** | `API-SPEC.md` recommends Upstash Redis in production with in-memory fallback; no dependency exists. Options: in-memory behind a store-agnostic interface or Upstash now. | **RESOLVED 2026-12-27 — human owner selected in-memory store behind an interface**; implementation is `C02-06` scope. |
+| **`DEC-M02-05`** | **Teacher/Admin provisioning & first-admin bootstrap** | PRD `FR-AUTH-005` requires Admin-created teachers; bootstrap mechanism was undefined. Options: admin-authenticated provisioning API + seed bootstrap admin or script. | **RESOLVED 2026-12-27 — human owner selected admin-authenticated provisioning API + seed bootstrap admin**; implementation is `C02-03` scope. |
+| **`DEC-M01-02`** | **`accounts`/`verifications` definitions** | `DATA-DICTIONARY.md`/`ERD.md` define only `users` and `sessions`. | **RESOLVED 2026-12-27 — `ADR-006` addendum accepted**: `accounts`, `verifications`, `sessions.updated_at`, nullable `users.image`, removal of `users.password_hash` from Drizzle model. |
 
 ## 2. Blockers
 
-| ID | Blocker | Severity | Impact | Required Action / Mitigation |
+| ID | Blocker | Severity | State / Impact | Required Action / Mitigation |
 | :---: | :--- | :---: | :--- | :--- |
-| **`BLK-M02-01`** | **M01 not formally closed** | High | All M02 Build. `PROGRESS.md:27` records `M01` In Progress (3/7 chapters approved); no `M01-MILESTONE-VALIDATION-REPORT.md`/closure report exists. | Complete M01 chapters and validation/closure, or record an explicit human waiver before M02 Build. |
-| **`BLK-M02-02`** | **M01 remaining chapters not implemented** | High | Schema gaps for M02 (`C01-03B`/`C`, `C01-04` migration REJECTED, `C01-05`). `C01-03C` provides `audit_logs`; `C01-04` provides applied migrations. | Complete or explicitly waive with documented scope for `C02-06` audit writer. |
-| **`BLK-M01-01`** | **M00 closure withheld** | High | All M01/M02 Build; M00 `PARTIAL` in `M00/MILESTONE-CLOSURE.md`. | Close M00 or record explicit waiver. |
-| **`BLK-M01-03`** | **Isolated Neon test DB unavailable** | High | Live DB tests for registration, session, RBAC isolation, class-code atomicity (`T-M02-06`–`17`, `22`) cannot run. | Provide isolated dev/test Neon branch/credentials or approve `BLOCKED` acceptance in writing. |
-| **`BLK-01`** | **School validation deferred** | High (content/later) | Seed/curriculum lock; not M02 auth foundation if markers preserved. | Preserve `[REQUIRING SCHOOL VALIDATION]`; not an M02 auth blocker. |
+| **`BLK-M02-01`** | **M01 not formally closed** | High | **WAIVED for M02 scope 2026-12-27**; M01 remains `In Progress`, closure record absent. | Human-owner waiver recorded; M01 closure not fabricated. |
+| **`BLK-M02-02`** | **M01 remaining chapters not implemented** | High | **WAIVED for M02 scope 2026-12-27** with recorded scope; `C01-03B`/`C`, `C01-04`, `C01-05` remain Not Started. | Human-owner waiver recorded; later M02 work (`C02-06` audit logging / migrations) must not assume completion. |
+| **`BLK-M01-01`** | **M00 closure withheld** | High | **WAIVED for M02 scope 2026-12-27**; M00 remains `PARTIAL`. | Human-owner waiver recorded; M00 closure not fabricated. |
+| **`BLK-M01-03`** | **Isolated Neon test DB unavailable** | High | **OPEN** — live DB/auth/migration tests remain `BLOCKED`. | Provide isolated dev/test Neon credentials; do not claim live DB verification. |
+| **`BLK-01`** | **School validation deferred** | High (content/later) | Open; not an M02 auth blocker while `[REQUIRING SCHOOL VALIDATION]` markers remain. | Preserve markers; require school validation before launch. |
 
 ## 3. Risks
 
@@ -42,13 +42,18 @@
 | `RSK-M02-13` | Scope creep into UI/assessment/AI in auth chapters | Medium | Enforce out-of-scope lists; one chapter per Build session. |
 | `RSK-M02-14` | Unapproved dependency added for auth | Medium | Dependency install is a human-approved task (`T-C02-02-01`); review lockfile diff. |
 
-## 4. Approval Gate Summary
+## 4. Approval Gate Summary & Human Decision Record
 
-Before any M02 Build session, the human owner must explicitly record:
+| Date | Record | Disposition |
+| :--- | :--- | :--- |
+| 2026-12-27 | Human-owner form response (M02 gate resolution) | `milestone_identity: renumber`; `gate_waivers: waive_closure`; `adr006: accept`; `framework: nextjs`; `rate_limit: memory`; `provisioning: admin_api`. |
+| 2026-12-27 | `DEC-M02-01` | **RESOLVED** — M02 auth corresponds to roadmap `M03`; task IDs remain M02 auth IDs per recorded renumbering. |
+| 2026-12-27 | `BLK-M02-01`, `BLK-M02-02`, `BLK-M01-01` | **WAIVED for M02 scope** — closure/remaining M01 chapters are not fabricated; scope limit recorded. |
+| 2026-12-27 | `DEC-M01-02`, `DEC-M02-03`, `ADR-006` | **RESOLVED/ACCEPTED** — Better Auth + Drizzle adapter + request-scoped `neon-serverless` `Pool` + approved schema addendum. |
+| 2026-12-27 | `DEC-M02-02` | **RESOLVED** — Next.js App Router + React baseline. |
+| 2026-12-27 | `DEC-M02-04` | **RESOLVED** — in-memory limiter behind a store-agnostic interface; implementation in `C02-06`. |
+| 2026-12-27 | `DEC-M02-05` | **RESOLVED** — admin-authenticated provisioning API + seed bootstrap admin; implementation in `C02-03`. |
+| 2026-12-27 | `BLK-M01-03` | **OPEN** — no isolated Neon credentials; live DB tests remain `BLOCKED`. |
+| 2026-12-27 | `C02-02` Build Mode | Authorized and implemented within scope; Test Mode awaiting explicit human approval. |
 
-1. Disposition of `BLK-M02-01`/`BLK-M02-02` (M01 closure/remaining chapters) and `BLK-M01-01` (M00 gate).
-2. Approval of `DEC-M02-01` (milestone identity/renumbering).
-3. Approval of `DEC-M02-02` (framework/tooling baseline) and `DEC-M02-03` (`ADR-006` Better Auth schema/driver compatibility) and `DEC-M01-02` (`accounts`/`verifications`).
-4. Approval of `DEC-M02-04` (rate-limit store) and `DEC-M02-05` (provisioning).
-5. Confirmation of isolated dev/test Neon access (`BLK-M01-03`) or explicit approved waiver for blocked live tests.
-6. Approval to start **one** named chapter only (`C02-01` first), following [IMPLEMENTATION-PLAN.md](./IMPLEMENTATION-PLAN.md) and [CHAPTER-MAP.md](./CHAPTER-MAP.md).
+> These approvals/waivers do not close M00 or M01, do not resolve `BLK-M01-03`, do not authorize migrations, and do not authorize `C02-03`.

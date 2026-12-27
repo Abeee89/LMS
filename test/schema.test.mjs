@@ -10,6 +10,8 @@ const dialect = new PgDialect();
 const tableExports = {
   users: "users",
   sessions: "sessions",
+  accounts: "accounts",
+  verifications: "verifications",
   classes: "classes",
   classCodes: "class_codes",
   classMembers: "class_members",
@@ -48,7 +50,7 @@ function findForeignKey(exportName, columnName) {
   };
 }
 
-test("C01-03A exports only approved schema surfaces", () => {
+test("approved schema surfaces include the ADR-006 auth addendum", () => {
   const expectedExports = [
     ...Object.keys(tableExports),
     "userRoleEnum",
@@ -61,8 +63,6 @@ test("C01-03A exports only approved schema surfaces", () => {
 
   assert.deepEqual(Object.keys(schema).sort(), expectedExports);
   for (const excluded of [
-    "accounts",
-    "verifications",
     "assessments",
     "knowledgeChunks",
     "learningProgress",
@@ -94,7 +94,7 @@ test("C01-03A tables expose approved column names", () => {
       "name",
       "email",
       "email_verified",
-      "password_hash",
+      "image",
       "role",
       "status",
       "created_at",
@@ -108,6 +108,30 @@ test("C01-03A tables expose approved column names", () => {
       "ip_address",
       "user_agent",
       "created_at",
+      "updated_at",
+    ],
+    accounts: [
+      "id",
+      "user_id",
+      "account_id",
+      "provider_id",
+      "access_token",
+      "refresh_token",
+      "id_token",
+      "access_token_expires_at",
+      "refresh_token_expires_at",
+      "scope",
+      "password",
+      "created_at",
+      "updated_at",
+    ],
+    verifications: [
+      "id",
+      "identifier",
+      "value",
+      "expires_at",
+      "created_at",
+      "updated_at",
     ],
     classes: [
       "id",
@@ -218,6 +242,22 @@ test("C01-03A tables expose approved column names", () => {
   }
 });
 
+test("ADR-006 auth addendum columns are mapped and defaulted", () => {
+  assert.equal(column("users", "image").notNull, false);
+  assert.equal(column("users", "image").getSQLType(), "text");
+  assert.equal("password_hash" in tableConfigs.users.columns, false);
+  assert.equal(column("sessions", "updated_at").notNull, true);
+  assert.equal(column("sessions", "updated_at").hasDefault, true);
+  assert.equal(column("accounts", "user_id").notNull, true);
+  assert.equal(column("accounts", "account_id").notNull, true);
+  assert.equal(column("accounts", "provider_id").notNull, true);
+  assert.equal(column("accounts", "password").notNull, false);
+  assert.equal(column("accounts", "created_at").notNull, true);
+  assert.equal(column("accounts", "updated_at").notNull, true);
+  assert.equal(column("verifications", "identifier").notNull, true);
+  assert.equal(column("verifications", "value").notNull, true);
+  assert.equal(column("verifications", "expires_at").notNull, true);
+});
 test("C01-03A approved defaults and nullability match the data dictionary", () => {
   assert.equal(column("users", "email_verified").default, false);
   assert.equal(column("users", "role").default, "student");
@@ -283,6 +323,10 @@ test("C01-03A approved unique constraints exist", () => {
     hasCompositeUnique("learning_objectives", ["subject_id", "code"]),
     true,
   );
+  assert.equal(
+    hasCompositeUnique("accounts", ["provider_id", "account_id"]),
+    true,
+  );
 });
 
 test("C01-03A approved foreign keys and delete actions exist", () => {
@@ -316,6 +360,10 @@ test("C01-03A approved foreign keys and delete actions exist", () => {
       onDelete,
     });
   }
+  assert.deepEqual(findForeignKey("accounts", "user_id"), {
+    table: "users",
+    onDelete: "cascade",
+  });
 });
 
 test("C01-03A class code usage check and approved indexes exist", () => {
@@ -332,6 +380,12 @@ test("C01-03A class code usage check and approved indexes exist", () => {
     sessions: {
       idx_sessions_user_id: ["user_id"],
       idx_sessions_expires_at: ["expires_at"],
+    },
+    accounts: {
+      idx_accounts_user_id: ["user_id"],
+    },
+    verifications: {
+      idx_verifications_identifier: ["identifier"],
     },
     class_codes: {
       idx_class_codes_active_code: ["code"],

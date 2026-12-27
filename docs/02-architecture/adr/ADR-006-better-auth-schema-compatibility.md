@@ -1,9 +1,22 @@
 # ADR-006: Better Auth Schema and Transaction Driver Compatibility
 
-- **Status**: Proposed — Awaiting Human Approval
+- **Status**: Accepted — human owner approval recorded 2026-12-27
 - **Date**: 2026-12-26
+- **Accepted**: 2026-12-27 (human owner form submission recorded in M02 approval record)
 - **Owner**: `M02 / C02-01` — Authentication Architecture & Database Compatibility
 - **Related**: `ADR-002`, `ADR-003`, `DEC-M01-02`, `DEC-M02-03`, `BLK-M01-03`
+
+## Human Approval Record
+
+- **Approval date**: 2026-12-27
+- **Approval source**: Human owner response to the M02 gate-resolution prompt (form submission).
+- **Accepted decisions**:
+  1. Install and use `better-auth@1.7.32` with `@better-auth/drizzle-adapter@1.7.32`.
+  2. Use `drizzle-orm/neon-serverless` with `@neondatabase/serverless` `Pool`, request-scoped and closed per request, with `transaction: true`.
+  3. Accept the schema addendum: add `accounts` and `verifications`, add `sessions.updated_at`, add nullable `users.image`, and remove `users.password_hash` from the Drizzle model. Credential hashes live in `accounts.password` (Better Auth-owned).
+  4. Keep `advanced.database.validateSchema` enabled and `advanced.database.generateId: "uuid"`.
+  5. Keep `users.role` and `users.status` as server-only (`input: false`) additional fields.
+- **Recorded scope limits**: no migration SQL has been generated or applied; no live Neon database validation was executed while `BLK-M01-03` remains open. Migration and live-DB work remain separately gated.
 
 ## Context
 
@@ -17,9 +30,9 @@ The approved foundation uses Neon PostgreSQL, Drizzle ORM, and the existing iden
 
 Better Auth 1.7.32's Drizzle adapter validates its expected schema by default (`advanced.database.validateSchema !== false`), using the Drizzle schema object and `usePlural` to derive table names. A mismatch produces `SchemaMismatchError` findings, including missing tables, missing columns, and required columns that Better Auth does not write.
 
-## Proposed Decision (not yet accepted)
+## Decision (accepted by human owner)
 
-For human approval before any dependency installation, schema edit, migration, or `C02-02` work:
+Accepted by the human owner on 2026-12-27 for `C02-02` implementation:
 
 1. Install Better Auth with `@better-auth/drizzle-adapter` for the auth implementation.
 2. Use a transaction-capable Drizzle driver for the auth database client: `drizzle-orm/neon-serverless` with `Pool` from the already-installed `@neondatabase/serverless` package. The existing `neon-http` database client may remain for non-transactional paths, but the auth adapter must use the transaction-capable client. Pool lifecycle in serverless request handlers must be bounded per request; do not hold a process-global WebSocket pool across requests.
@@ -66,9 +79,9 @@ Existing `users.password_hash` is `text NOT NULL` with no default. Better Auth c
 
 The existing `sessions.token` is compatible with Better Auth's session token field in type and uniqueness. The current schema must add `sessions.updated_at` (and any approved indexes required by the generated auth schema) before runtime schema validation can pass.
 
-## Proposed Schema Addenda (Approval Required)
+## Approved Schema Addenda
 
-The following is a proposal only; no schema files or migrations are changed in `C02-01`:
+The following addendum was approved by the human owner on 2026-12-27 and implemented in the Drizzle schema during `C02-02` Build. No migration has been generated or applied.
 
 1. Authorize a `DEC-M01-02` addendum defining `accounts` and `verifications` (exact columns above, UUID/text IDs, foreign key `accounts.user_id → users.id ON DELETE CASCADE`, indexes/unique constraints, timestamps).
 2. Add `users.image` as nullable text if profile images are accepted; otherwise record an explicit human-approved decision that the optional Better Auth field is not represented and document the adapter impact.
@@ -88,9 +101,9 @@ The following is a proposal only; no schema files or migrations are changed in `
 
 For `@neondatabase/serverless` `Pool`, the package README states that WebSockets are used and that in serverless environments the `Pool` or `Client` must be connected, used, and closed within a single request handler; Node.js v21 and earlier need a WebSocket constructor supplied. Verify runtime WebSocket availability for the approved Next.js/Node deployment before implementation. Do not create a reusable process-global pool that leaks connections.
 
-## Proposed Adapter and Auth Configuration Contract
+## Adapter and Auth Configuration Contract
 
-The following is the configuration contract for `C02-02`, subject to human approval:
+The following configuration contract for `C02-02` was accepted by the human owner on 2026-12-27:
 
 - `database: drizzleAdapter(authDb, { provider: "pg", schema: authSchema, usePlural: false, transaction: true })`.
 - `authSchema` keys must match Better Auth's model names (`user`, `session`, `account`, `verification`), and each Drizzle table's property names must match the mapped Better Auth field names. The adapter looks up `schema[model]`, then accesses table properties via `getFieldName()`; Drizzle column names remain snake_case in SQL. Example shape: `const authSchema = { user: users, session: sessions, account: accounts, verification: verifications }`. Do not rely on `db._.fullSchema` alone; explicitly pass the mapped schema.
@@ -117,10 +130,10 @@ The following is the configuration contract for `C02-02`, subject to human appro
 - **Pros**: keeps the approved Better Auth + Drizzle + Neon direction; explicit schema addenda make compatibility auditable; transaction-capable driver supports atomic student enrollment; no secrets enter client code.
 - **Cons**: requires a new approved data-dictionary addendum and migration; changes the credential hash storage location; adds WebSocket pool lifecycle constraints in serverless deployment; runtime schema validation will fail until the schema addenda are implemented.
 - **Reversibility**: medium-high for the driver/config; schema and credential-store changes require a migration and must not be made casually after users exist.
-- **Approval gate**: this ADR remains `Proposed` until a human owner explicitly accepts or amends the decisions above. `C02-02` must not start while it is proposed, `DEC-M01-02`/`DEC-M02-03` remain open, or the schema addendum is unapproved.
+- **Approval gate**: Accepted by the human owner on 2026-12-27. See §Human Approval Record. Remaining limitation: live DB validation and migration application are still blocked by `BLK-M01-03` and `C01-04`.
 
 ## Verification Status
 
 - Static inspection of `@better-auth/core@1.7.32` and `@better-auth/drizzle-adapter@1.7.32` package source confirms: default auth tables include `user`, `session`, `account`, and `verification`; Drizzle schema validation defaults to enabled and reports missing tables/columns and required columns Better Auth never writes; the Drizzle adapter accepts `schema`, `provider`, `usePlural`, and `transaction`.
-- No live DB validation was run: `BLK-M01-03` (isolated Neon dev/test database) is open.
-- No source, schema, migration, dependency, or lockfile change was made for this proposal.
+- Offline validation executed during `C02-02`: Better Auth context creation, adapter schema check (`auth.$context` + `checkSchema()`), cookie attributes, trusted origin, and route-handler module resolution were exercised without a live database. See `C02-02-IMPLEMENTATION-REPORT.md` for exact commands/output.
+- Live DB validation was not run: `BLK-M01-03` (isolated Neon dev/test database) remains open. No migration was generated or applied (`C01-04` not implemented).

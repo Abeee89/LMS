@@ -3,6 +3,8 @@
 - **Project**: AI-Powered Electrical Learning Platform
 - **Thesis Title**: *"Pengembangan Web E-Learning Dasar Listrik Berbantuan AI Generatif di SMK Nasional Berbah"*
 
+> **Mapping note (`DEC-M02-01`, human owner approval 2026-12-27)**: Active local `M02 — Authentication and Authorization Foundation` corresponds to roadmap `M03`; local `C02-*` auth IDs are not roadmap `T-M02-01`–`03` schema tasks. Local `C02-02` Build evidence is recorded under `docs/10-tasks/milestones/M02/`. Registry statuses below are unchanged by this mapping note.
+
 | Task ID | Milestone | Chapter | Description | Module / Area | Status | Dependencies |
 | :--- | :---: | :---: | :--- | :--- | :---: | :--- |
 | `T-M00-01` | `M00` | `Ch-00.1–2` | Complete Stages `0`–`7` documentation | `docs/` | `Done` | — |

@@ -1,6 +1,8 @@
 # Milestone Roadmap (`M00`–`M15`)
 
 Master delivery plan for the **AI-Powered Electrical Learning Platform** (**SMK Nasional Berbah — Grade X, Phase E, Basic Electricity**). Every milestone is decomposed into small, independently executable chapters (`DEVELOPMENT-WORKFLOW.md`).
+> **Renumbering record (`DEC-M02-01`, human owner approval 2026-12-27)**: Active milestone plans under `docs/10-tasks/milestones/` use local IDs: requested `M01 — Database Foundation` covers roadmap `M01`–`M02` foundation work, and requested `M02 — Authentication and Authorization Foundation` corresponds to roadmap `M03` (authentication, RBAC, class-code enrollment). Roadmap numbering above is retained for registry continuity. Local M02 auth IDs (`C02-*`) are not roadmap `T-M02-01`–`03` schema tasks.
+
 
 ---
 

@@ -1,10 +1,10 @@
 # Milestone M02 — Authentication and Authorization Foundation Implementation Plan
 
-- **Milestone**: `M02` — Authentication and Authorization Foundation (requested scope; see milestone identity conflict below)
-- **Status**: **Planning — Awaiting Human Approval**
-- **Build Mode**: **NOT STARTED** — no dependency installation, schema change, migration, or auth code may be created until explicit approval.
+- **Milestone**: `M02` — Authentication and Authorization Foundation (requested scope; roadmap `M03` per `DEC-M02-01` renumbering record in `MILESTONE-ROADMAP.md` and `TASKS.md`)
+- **Status**: **Build in progress — C02-02 Build Mode submitted 2026-12-27; Test Mode pending human approval**
+- **Build Mode**: **C02-02 implemented 2026-12-27** per human-owner approvals/waivers recorded in `RISKS-AND-BLOCKERS.md` §4. `C02-03`–`C02-06` remain `Not Started`.
 - **Planning Date**: 2026-12-25
-- **Repository baseline**: branch `main`, HEAD `2af0fad` (`build M02 Started`); clean worktree.
+- **Repository baseline**: branch `main`, HEAD `2af0fad` (`build M02 Started`); `C02-02` worktree changes present.
 - **Related Trackers**: [PROGRESS.md](../../PROGRESS.md), [IMPLEMENTATION-LOG.md](../../IMPLEMENTATION-LOG.md), [MILESTONE-ROADMAP.md](../../MILESTONE-ROADMAP.md)
 - **Previous Milestone**: [M01](../M01/IMPLEMENTATION-PLAN.md) — **not closed**; `C01-03B`, `C01-03C`, `C01-04`, `C01-05` are Not Started.
 
@@ -24,20 +24,20 @@ Planning-only constraints honored in this document set:
 
 ## 2. Entry Prerequisites & Approval Gates (blockers)
 
-`M02` Build Mode MUST NOT begin until each item is satisfied or explicitly waived in writing by the human owner. All are currently **OPEN**.
+`M02` Build Mode entry for `C02-02` was authorized on 2026-12-27 by explicit human-owner submissions: milestone renumbering (`DEC-M02-01`), gate waivers for M00/M01 closure (`BLK-M02-01`, `BLK-M02-02`, `BLK-M01-01`), `ADR-006` acceptance (`DEC-M01-02`/`DEC-M02-03`), Next.js baseline (`DEC-M02-02`), in-memory rate limiter (`DEC-M02-04`), and admin-API provisioning (`DEC-M02-05`). `BLK-M01-03` remains open; all live-DB tests remain `BLOCKED`.
 
-| ID | Gate | Current state | Evidence |
+| ID | Gate | State 2026-12-27 | Evidence |
 | :---: | :--- | :--- | :--- |
-| `BLK-M02-01` | M01 formally closed | **BLOCKED** | No `M01-MILESTONE-VALIDATION-REPORT.md` or M01 closure report exists; `PROGRESS.md:27` records `M01` **In Progress**, 3/7 chapters approved |
-| `BLK-M02-02` | M01 remaining chapters complete | **BLOCKED** | `C01-03B` (assessment/AI/RAG), `C01-03C` (progress/governance), `C01-04` Migration Workflow (**REJECTED** in `C01-04-CODE-REVIEW.md`), `C01-05` Seed are **Not Started** |
-| `BLK-M01-03` | Isolated Neon dev/test database | **OPEN** | No isolated credentials; no connectivity, migration application, or live auth/session tests can run |
-| `DEC-M01-02` | Better Auth `accounts`/`verifications` definitions | **OPEN** | `DATA-DICTIONARY.md`/`ERD.md` define only `users` and `sessions`; no columns/constraints for `accounts`/`verifications` |
-| `DEC-M01-03` / `DEC-M02-01` | Milestone identity & renumbering | **OPEN** | Roadmap `M02` = *Database Schema, Drizzle ORM, pgvector & Seed Pipeline*; roadmap `M03` = *Authentication, Server-Side RBAC & Class-Code Enrollment*. The requested `M01 — Database Foundation` absorbed roadmap `M01`/`M02`; M02 (auth) therefore corresponds to roadmap `M03`. Must be recorded before Build to avoid duplicate task IDs (`T-M02-*` vs `T-M03-*`). |
-| `BLK-M01-01` | M00 closure gate | **OPEN** | M00 `PARTIAL`; closure withheld in `M00/MILESTONE-CLOSURE.md` |
-| `DEC-M02-02` | Frontend/tooling baseline for auth endpoints | **OPEN** | `package.json` is database-only; no `next`, `react`, `better-auth`, test runner or lint configured (`T-M01-01`/`T-M01-02` of roadmap not started). `src/app` does not exist. |
-| `DEC-M02-03` | Better Auth schema compatibility decision | **OPEN** | See §4 and `RISKS-AND-BLOCKERS.md`; requires ADR proposal `ADR-006` |
-| `DEC-M02-04` | Rate-limit store for auth endpoints | **OPEN** | `API-SPEC.md`: Upstash Redis in production, in-memory fallback in local dev; no dependency or env validation exists |
-| `DEC-M02-05` | Teacher/Admin account provisioning path | **OPEN** | PRD `FR-AUTH-005` requires Admin-created teachers; first-admin bootstrap mechanism (seed vs script vs env) is not defined |
+| `BLK-M02-01` | M01 formally closed | **WAIVED for M02 scope** | Human owner waiver recorded 2026-12-27 (`RISKS-AND-BLOCKERS.md` §4); M01 closure itself remains unrecorded |
+| `BLK-M02-02` | M01 remaining chapters complete | **WAIVED for M02 scope** | Human owner waiver recorded 2026-12-27; `C01-03B`/`C`/`C01-04`/`C01-05` remain Not Started |
+| `BLK-M01-03` | Isolated Neon dev/test database | **OPEN** | No isolated credentials; live DB/session/migration tests remain `BLOCKED` |
+| `DEC-M01-02` | Better Auth `accounts`/`verifications` definitions | **RESOLVED 2026-12-27** | `ADR-006` accepted; addendum approved and implemented in Drizzle schema (`C02-02`) |
+| `DEC-M01-03` / `DEC-M02-01` | Milestone identity & renumbering | **RESOLVED 2026-12-27** | Human owner selected `renumber`: M02 auth corresponds to roadmap `M03`; recorded in `MILESTONE-ROADMAP.md` and `TASKS.md` |
+| `BLK-M01-01` | M00 closure gate | **WAIVED for M02 scope** | Human owner waiver recorded 2026-12-27; M00 remains `PARTIAL` |
+| `DEC-M02-02` | Frontend/tooling baseline for auth endpoints | **RESOLVED 2026-12-27** | Human owner approved Next.js App Router/React baseline; installed in `package.json` |
+| `DEC-M02-03` | Better Auth schema compatibility decision | **RESOLVED 2026-12-27** | `ADR-006` accepted (`Accepted` status) |
+| `DEC-M02-04` | Rate-limit store for auth endpoints | **RESOLVED 2026-12-27** | Human owner selected in-memory store behind a store-agnostic interface; implementation is `C02-06` scope |
+| `DEC-M02-05` | Teacher/Admin account provisioning path | **RESOLVED 2026-12-27** | Human owner selected admin-authenticated provisioning API + seed bootstrap admin; implementation is `C02-03` scope |
 
 ## 3. Source-of-Truth Documents
 

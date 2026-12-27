@@ -1,8 +1,8 @@
 # Project Progress Tracker
 
-**Last Updated**: 2026-12-26  
+**Last Updated**: 2026-12-27  
 **Thesis Title**: *"Pengembangan Web E-Learning Dasar Listrik Berbantuan AI Generatif di SMK Nasional Berbah"*  
-**Overall Phase**: `M00` Foundation (`PARTIAL`; closure withheld) + `M01` Database Foundation (`C01-01`, `C01-02`, `C01-03A` approved; `C01-03B/C` not started; live DB validation `BLOCKED`) — no application features implemented
+**Overall Phase**: `M00` Foundation (`PARTIAL`; closure withheld) + requested `M01` Database Foundation (`C01-01`, `C01-02`, `C01-03A` approved; `C01-03B/C` not started; live DB validation `BLOCKED`) + `M02` Authentication and Authorization Foundation (`C02-02` Build Mode submitted 2026-12-27; Test Mode pending human approval). `BLK-M01-03` open.
 
 ## 1. Planning Stages (`0`–`8`)
 
@@ -23,16 +23,18 @@
 
 | Milestone | Title | Progress | Status |
 | :---: | :--- | :---: | :--- |
-| `M00` | Project Foundation (`C00-01`–`C00-04`) | 4/4 chapters | **PARTIAL** — chapter test/validation reports recorded `PASS`; final milestone validation found unresolved high-severity review/workflow findings; closure withheld pending remediation and re-validation |
-| `M01` | Database Foundation (requested scope; `C01-01`–`C01-05`) | 3/7 chapters approved; `C01-03B/C` not started | **In Progress** — `C01-01`, `C01-02`, and `C01-03A` human-approved (`DEC-M01-01`/`DEC-M01-04` resolved 2026-12-25); `C01-03A` live DB enforcement `BLOCKED` (`BLK-M01-03`); `C01-03B/C`, `C01-04`, and `C01-05` not started |
-| `M02`–`M15` | Application Build & Launch Milestones | 0% | Not Started (`M01` chapter gate pending) |
+| `M00` | Project Foundation (`C00-01`–`C00-04`) | 4/4 chapters | **PARTIAL** — chapter test/validation reports recorded `PASS`; final milestone validation found unresolved high-severity review/workflow findings; closure withheld pending remediation and re-validation. `BLK-M01-01` waived for M02 scope only (2026-12-27); M00 remains unclosed. |
+| `M01` | Database Foundation (requested scope; `C01-01`–`C01-05`) | 3/7 chapters approved; `C01-03B/C` not started | **In Progress** — `C01-01`, `C01-02`, and `C01-03A` human-approved (`DEC-M01-01`/`DEC-M01-04` resolved 2026-12-25); `C01-03A` live DB enforcement `BLOCKED` (`BLK-M01-03`); `C01-03B/C`, `C01-04`, and `C01-05` not started. `BLK-M02-01`/`BLK-M02-02` waived for M02 scope only (2026-12-27); M01 remains unclosed. |
+| `M02` | Authentication and Authorization Foundation (requested scope; roadmap `M03` per `DEC-M02-01`) | `C02-02` Build submitted 2026-12-27; `C02-01` Test/Review evidence historical; `C02-03`–`C02-06` Not Started | **In Progress** — human-owner approvals/waivers recorded 2026-12-27 (`DEC-M02-01` renumber, `DEC-M02-02` Next.js, `DEC-M02-03`/`ADR-006` accepted, `DEC-M02-04` in-memory limiter interface, `DEC-M02-05` admin API + seed bootstrap, `BLK-M02-01`/`BLK-M02-02`/`BLK-M01-01` waived for M02 scope); `C02-02` implemented, Test Mode pending human approval; `BLK-M01-03` remains open. |
+| `M03`–`M15` | Application Build & Launch Milestones | 0% | Not Started (`M02` chapter gate pending) |
 
 ## 2B. Milestone `M02` Chapter Status
 
 | Chapter | Title | Status | Notes |
 | :---: | :--- | :---: | :--- |
-| `C02-01` | Authentication Architecture & Database Compatibility | **REJECTED — Code Review; not approved** | 2026-12-26 evidence update: `.env.example` verified placeholder-only in working tree (old values not reproduced; credential rotation remains human-owner action if real). `ADR-006-better-auth-schema-compatibility.md` created as **Proposed — Awaiting Human Approval** with mapping table, `accounts`/`verifications`/`sessions.updated_at`/`users.image`/`users.password_hash` gaps, and transaction-capable driver recommendation (`drizzle-orm/neon-serverless` + `@neondatabase/serverless` `Pool`). `C02-01-TEST-REPORT.md` still records FAIL; `C02-01-CODE-REVIEW.md` still records REJECTED (`FND-C02-01-01` file remediation applied/rotation pending, `02` proposal pending acceptance, `03`/`04` open, `05` report refreshed). Direct baseline checks PASS: `./node_modules/.bin/tsc --noEmit`, `node --experimental-strip-types --test test/env.test.mjs test/schema.test.mjs` 13/13, `./node_modules/.bin/drizzle-kit check`; live DB BLOCKED. No C02-01 implementation; entry gates (`BLK-M02-01`/`BLK-M02-02`, M02 plan approval not recorded) still block. |
-| `C02-02`–`C02-06` | Remaining M02 chapters | **Not Started — C02-02 authorization blocked at gate** | 2026-12-26 recheck: `C02-01` Code Review verdict is still **REJECTED**; `ADR-006` is Proposed awaiting human approval, mapping decisions (`DEC-M01-02`, `DEC-M02-03`) unresolved; `.env.example` file remediated; M02 plan still `Planning — Awaiting Human Approval`; `BLK-M01-01`, `BLK-M01-03`, `BLK-M02-01`, `BLK-M02-02`, `DEC-M02-01`–`05` open. No C02-02 work started. |
+| `C02-01` | Authentication Architecture & Database Compatibility | **Evidence remediated; approval gate recorded 2026-12-27 — historical Test `FAIL` / Code Review `REJECTED` reports not rewritten** | 2026-12-26: `.env.example` placeholder-only; `ADR-006` created as Proposed. **2026-12-27**: human owner accepted `ADR-006` (`Accepted — human owner approval recorded 2026-12-27`), resolving `DEC-M01-02`/`DEC-M02-03`; `ADR-006` schema addendum implemented in `C02-02` Build. The earlier Test Report/Code Review remain the historical pre-approval evidence; no Test Mode was re-run for `C02-01`. |
+| `C02-02` | Authentication Core Setup | **Build implemented 2026-12-27 — Test Mode pending human approval** | `C02-02-IMPLEMENTATION-REPORT.md` created 2026-12-27. Implemented within approved scope: deps (`better-auth@1.7.32`, `@better-auth/drizzle-adapter@1.7.32`, `next@16.5.3`, `react@19.3.1`, `react-dom@19.3.1`), `src/lib/auth.ts` (Better Auth + Drizzle adapter + `drizzle-orm/neon-serverless` + request-scoped `Pool`, `transaction: true`, cookie/trusted-origin settings), `src/app/api/auth/[...all]/route.ts` (`toNextJsHandler` GET/POST/PATCH/PUT/DELETE), auth env validation in `src/lib/env.ts`, `.env.example` placeholders, ADR-006 Drizzle schema addendum (`accounts`, `verifications`, `sessions.updated_at`, `users.image`, no `users.password_hash`). Verification: `tsc --noEmit` PASS; tests 20/20 PASS; `drizzle-kit check` PASS; offline handler/context checks PASS; Next build **BLOCKED** (`@types/react` not installed); live DB **BLOCKED** (`BLK-M01-03`). Stale pre-implementation `C02-02-TEST-REPORT.md`/`C02-02-CODE-REVIEW.md` remain historical and are not post-implementation results. No migration generated or applied. |
+| `C02-03`–`C02-06` | Remaining M02 chapters | **Not Started** | Stopped at human approval gate after `C02-02` Build; `C02-03` Build Mode not authorized. `BLK-M01-03` remains open and live-DB tests remain `BLOCKED`. |
 
 ## 3. Milestone `M00` Chapter Status
 

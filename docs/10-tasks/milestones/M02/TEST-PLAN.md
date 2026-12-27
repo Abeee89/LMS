@@ -1,7 +1,7 @@
 # Milestone M02 Test & Verification Plan
 
 > [!IMPORTANT]
-> **Execution Status**: **C02-01 Test Mode executed 2026-12-25 — `T-M02-01`/`T-M02-02` FAIL; `C02-02`–`C02-06` NOT RUN.** See `C02-01-TEST-REPORT.md`. No test may be marked `PASS` without execution evidence.
+> **Execution Status**: **C02-01 Test Mode executed 2026-12-25 — `T-M02-01`/`T-M02-02` FAIL; `C02-02` Test Mode executed 2026-12-26 — `T-M02-03`/`T-M02-04`/`T-M02-05` FAIL (implementation absent, entry gate blocked); `C02-03`–`C02-06` NOT RUN.** See `C02-01-TEST-REPORT.md` and `C02-02-TEST-REPORT.md`. No test may be marked `PASS` without execution evidence.
 
 ## 1. Test Environment Rules
 
@@ -17,9 +17,9 @@
 | :--- | :---: | :--- | :--- | :--- | :---: |
 | `T-M02-01` | `C02-01` | Better Auth mapping | Inspect ADR-006 and field-mapping table for `users`/`sessions` → Better Auth models. | Every Better Auth required field mapped or explicit approved schema addendum; no invented columns. | **FAIL** |
 | `T-M02-02` | `C02-01` | Driver compatibility | Review ADR-006 driver recommendation (`neon-http` vs `neon-serverless`/`pg`). | Transaction capability requirement addressed; no unapproved dependency implied. | **FAIL** |
-| `T-M02-03` | `C02-02` | Auth env validation | Run env validator with missing/short `BETTER_AUTH_SECRET`, invalid `BETTER_AUTH_URL`/`APP_ORIGIN`, valid placeholders. | Fail-fast; no secret in error output. | **NOT RUN** |
-| `T-M02-04` | `C02-02` | Typecheck & handler resolution | Run `pnpm typecheck` and Better Auth handler route resolution. | Zero TS errors; route compiles. | **NOT RUN** |
-| `T-M02-05` | `C02-02` | Cookie/CSRF config inspection | Verify `HttpOnly`, `Secure` (prod), `SameSite=Lax`, trusted origin config. | Matches `AUTH-RBAC.md` §1–§2. | **NOT RUN** |
+| `T-M02-03` | `C02-02` | Auth env validation | Run env validator with missing/short `BETTER_AUTH_SECRET`, invalid `BETTER_AUTH_URL`/`APP_ORIGIN`, valid placeholders. | Fail-fast; no secret in error output. | **FAIL** |
+| `T-M02-04` | `C02-02` | Typecheck & handler resolution | Run `pnpm typecheck` and Better Auth handler route resolution. | Zero TS errors; route compiles. | **FAIL** (baseline typecheck PASS; handler route absent) |
+| `T-M02-05` | `C02-02` | Cookie/CSRF config inspection | Verify `HttpOnly`, `Secure` (prod), `SameSite=Lax`, trusted origin config. | Matches `AUTH-RBAC.md` §1–§2. | **FAIL** (no auth config exists) |
 | `T-M02-06` | `C02-03` | Student registration | `POST /api/v1/auth/register-student` with valid name/email/password/active code. | `201`, user `role=student`, `class_members` row, `used_count+1`, session cookie set. | **NOT RUN** |
 | `T-M02-07` | `C02-03` | Invalid class codes | Register with unknown, expired, disabled, and full (`used_count=max_uses`) codes. | `400 INVALID_CLASS_CODE`; no user/membership created. | **NOT RUN** |
 | `T-M02-08` | `C02-03` | Duplicate email | Register existing email. | `409 CONFLICT`; no duplicate user. | **NOT RUN** |
@@ -57,4 +57,5 @@
 | Chapter | Test Report | Executed | Status | Notes |
 | :---: | :--- | :---: | :---: | :--- |
 | `C02-01` | `C02-01-TEST-REPORT.md` | 2026-12-25 | **FAIL** | `T-M02-01`/`T-M02-02` FAIL (no `ADR-006`/mapping); env placeholder check FAIL (`DEF-C02-01-01`); baseline `pnpm typecheck`, `pnpm test` 13/13, `pnpm db:check` PASS; live DB BLOCKED (`BLK-M01-03`). |
-| `C02-02`–`C02-06` | — | — | **NOT RUN** | Not started. |
+| `C02-02` | `C02-02-TEST-REPORT.md` | 2026-12-26 | **FAIL** | Implementation absent (entry gate blocked Build); `T-M02-03`/`T-M02-04`/`T-M02-05` FAIL; auth env, handler, config, deps absent; baseline `tsc --noEmit` PASS, regression 13/13 PASS, `drizzle-kit check` PASS; live DB BLOCKED (`BLK-M01-03`). |
+| `C02-03`–`C02-06` | — | — | **NOT RUN** | Not started. |

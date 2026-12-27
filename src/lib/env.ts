@@ -56,6 +56,53 @@ function postgresConnectionUrl(fieldName: string) {
     });
 }
 
+function absoluteOriginUrl(fieldName: string) {
+  return z
+    .string()
+    .trim()
+    .min(1, `${fieldName} is required`)
+    .superRefine((value, context) => {
+      let parsed: URL;
+
+      try {
+        parsed = new URL(value);
+      } catch {
+        context.addIssue({
+          code: "custom",
+          message: `${fieldName} must be a valid absolute URL`,
+        });
+        return;
+      }
+
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+        context.addIssue({
+          code: "custom",
+          message: `${fieldName} must use the http or https protocol`,
+        });
+      }
+
+      if (parsed.pathname !== "/" || parsed.search || parsed.hash) {
+        context.addIssue({
+          code: "custom",
+          message: `${fieldName} must be an origin without a path, query, or hash`,
+        });
+      }
+    });
+}
+
+export const authEnvSchema = z.object({
+  BETTER_AUTH_SECRET: z
+    .string()
+    .min(32, "BETTER_AUTH_SECRET must be at least 32 characters")
+    .refine((value) => value.trim().length === value.length, {
+      message: "BETTER_AUTH_SECRET must not have leading or trailing whitespace",
+    }),
+  BETTER_AUTH_URL: absoluteOriginUrl("BETTER_AUTH_URL"),
+  APP_ORIGIN: absoluteOriginUrl("APP_ORIGIN"),
+});
+
+export type AuthEnv = z.infer<typeof authEnvSchema>;
+
 export const runtimeDatabaseEnvSchema = z.object({
   DATABASE_URL: postgresConnectionUrl("DATABASE_URL"),
 });
@@ -109,4 +156,23 @@ export function parseMigrationDatabaseEnv(
   source: Record<string, string | undefined> = process.env,
 ): MigrationDatabaseEnv {
   return parseEnvSchema(migrationDatabaseEnvSchema, source);
+}
+
+export function parseAuthEnv(
+  source: Record<string, string | undefined> = process.env,
+): AuthEnv {
+  const result = authEnvSchema.safeParse(source);
+
+  if (!result.success) {
+    const details = result.error.issues
+      .map((issue) => {
+        const field = issue.path.join(".") || "environment";
+        return `${field}: ${issue.message}`;
+      })
+      .join("; ");
+
+    throw new Error(`Invalid authentication environment configuration: ${details}`);
+  }
+
+  return result.data;
 }
