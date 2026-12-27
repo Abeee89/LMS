@@ -1,7 +1,7 @@
 # Milestone M02 Test & Verification Plan
 
 > [!IMPORTANT]
-> **Execution Status**: **C02-01 Test Mode executed 2026-12-25 — `T-M02-01`/`T-M02-02` FAIL; `C02-02` Test Mode executed 2026-12-26 — `T-M02-03`/`T-M02-04`/`T-M02-05` FAIL (implementation absent, entry gate blocked); `C02-03` Test Mode executed 2026-12-27 — `T-M02-06`–`T-M02-10` FAIL (implementation absent, entry gate blocked; live DB BLOCKED); `C02-04`–`C02-06` NOT RUN.** See `C02-01-TEST-REPORT.md`, `C02-02-TEST-REPORT.md`, and `C02-03-TEST-REPORT.md`. No test may be marked `PASS` without execution evidence.
+> **Execution Status**: **C02-01 Test Mode executed 2026-12-25 — `T-M02-01`/`T-M02-02` FAIL; `C02-02` Test Mode executed 2026-12-26 — `T-M02-03`/`T-M02-04`/`T-M02-05` FAIL (implementation absent, entry gate blocked); `C02-03` Test Mode executed 2026-12-27 — `T-M02-06`–`T-M02-10` FAIL (implementation absent, entry gate blocked; live DB BLOCKED); `C02-04` Test Mode executed 2026-12-27 — `T-M02-11`–`T-M02-13` FAIL (implementation absent, entry gate blocked, `C02-03` not approved; live DB BLOCKED); `C02-05`–`C02-06` NOT RUN.** See `C02-01-TEST-REPORT.md`, `C02-02-TEST-REPORT.md`, `C02-03-TEST-REPORT.md`, and `C02-04-TEST-REPORT.md`. No test may be marked `PASS` without execution evidence.
 
 ## 1. Test Environment Rules
 
@@ -25,9 +25,9 @@
 | `T-M02-08` | `C02-03` | Duplicate email | Register existing email. | `409 CONFLICT`; no duplicate user. | **FAIL** (registration absent) |
 | `T-M02-09` | `C02-03` | Login/logout/session | Sign in, access protected route, sign out, reuse cookie. | Login `200` + cookie; logout invalidates session; reused cookie → `401`. | **FAIL** (no C02-03 workflow; live BLOCKED) |
 | `T-M02-10` | `C02-03` | Inactive/suspended user | Set `users.status='inactive'`/`suspended`; attempt access. | `403 FORBIDDEN`; sessions revoked on deactivation. | **FAIL** (no status enforcement; live BLOCKED) |
-| `T-M02-11` | `C02-04` | Role matrix | Exercise `requireRole` for admin/teacher/student against protected endpoint classes. | Allowed role passes; disallowed → `403`; no session → `401`. | **NOT RUN** |
-| `T-M02-12` | `C02-04` | Ownership isolation | Teacher A accesses Teacher B's class/code/member data. | `403 FORBIDDEN`. | **NOT RUN** |
-| `T-M02-13` | `C02-04` | Student class isolation | Student reads class/module data for class with active vs removed membership. | Active allowed; removed/non-member → `403`. | **NOT RUN** |
+| `T-M02-11` | `C02-04` | Role matrix | Exercise `requireRole` for admin/teacher/student against protected endpoint classes. | Allowed role passes; disallowed → `403`; no session → `401`. | **FAIL** (no `src/lib/rbac.ts`; `requireRole`/`SessionUser` absent) |
+| `T-M02-12` | `C02-04` | Ownership isolation | Teacher A accesses Teacher B's class/code/member data. | `403 FORBIDDEN`. | **FAIL** (no ownership helper; `src/modules/` absent) |
+| `T-M02-13` | `C02-04` | Student class isolation | Student reads class/module data for class with active vs removed membership. | Active allowed; removed/non-member → `403`. | **FAIL** (no `class_members` guard; live DB BLOCKED `BLK-M01-03`) |
 | `T-M02-14` | `C02-05` | Code generation | Generate codes for a class many times. | 8-char uppercase alphanumeric; all unique; DB unique constraint satisfied; CSPRNG source. | **NOT RUN** |
 | `T-M02-15` | `C02-05` | Code lifecycle | Test expiry, `max_uses`, deactivate, rotation (`deactivatePrevious`). | Expired/inactive/cap-reached rejected; rotation deactivates old code. | **NOT RUN** |
 | `T-M02-16` | `C02-05` | Enrollment atomicity | Enroll student at cap boundary, duplicate enrollment, concurrent attempts. | Cap never exceeded (`used_count` check); duplicate → `409`; rollback on failure. | **NOT RUN** |
@@ -59,4 +59,5 @@
 | `C02-01` | `C02-01-TEST-REPORT.md` | 2026-12-25 | **FAIL** | `T-M02-01`/`T-M02-02` FAIL (no `ADR-006`/mapping); env placeholder check FAIL (`DEF-C02-01-01`); baseline `pnpm typecheck`, `pnpm test` 13/13, `pnpm db:check` PASS; live DB BLOCKED (`BLK-M01-03`). |
 | `C02-02` | `C02-02-TEST-REPORT.md` | 2026-12-26 | **FAIL** | Implementation absent (entry gate blocked Build); `T-M02-03`/`T-M02-04`/`T-M02-05` FAIL; auth env, handler, config, deps absent; baseline `tsc --noEmit` PASS, regression 13/13 PASS, `drizzle-kit check` PASS; live DB BLOCKED (`BLK-M01-03`). |
 | `C02-03` | `C02-03-TEST-REPORT.md` | 2026-12-27 | **FAIL** | Implementation/report absent, entry gate unresolved; `T-M02-06`–`T-M02-10` FAIL; baseline `tsc --noEmit` PASS, 20/20 tests PASS, static secret scan PASS, `drizzle-kit check` PASS (placeholder env); live DB BLOCKED (`BLK-M01-03`); not ready for Code Review. |
-| `C02-04`–`C02-06` | — | — | **NOT RUN** | Not started. |
+| `C02-04` | `C02-04-TEST-REPORT.md` | 2026-12-27 | **FAIL** | Implementation/report absent, entry gate unresolved (`C02-03` `REJECTED`); `T-M02-11`–`T-M02-13` FAIL; baseline `tsc --noEmit` PASS, 20/20 tests PASS, static secret scan PASS, `drizzle-kit check` PASS (placeholder env); live DB BLOCKED (`BLK-M01-03`); not ready for Code Review. |
+| `C02-05`–`C02-06` | — | — | **NOT RUN** | Not started. |
