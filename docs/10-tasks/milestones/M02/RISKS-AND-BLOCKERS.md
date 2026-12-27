@@ -1,6 +1,6 @@
 # Milestone M02 Risks, Blockers & Unresolved Decisions
 
-> **Status (2026-12-27)**: Human-owner approvals/waivers recorded in §4. `C02-02` Build Mode implemented within approved scope; Test Mode and `C02-03` have not started. `BLK-M01-03` remains open and live-DB tests remain `BLOCKED`.
+> **Status (2026-12-27)**: Human-owner approvals/waivers recorded in §4. `C02-02` Build Mode implemented within approved scope; Test Mode pending human approval. `C02-03` Test Mode executed 2026-12-27 — **FAIL** (`C02-03-TEST-REPORT.md`); `C02-03` Code Review 2026-12-27 — **REJECTED** (`C02-03-CODE-REVIEW.md`; implementation/report absent, entry gate blocked Build). `C02-04` not started. `BLK-M01-03` remains open and live-DB tests remain `BLOCKED`.
 
 ## 1. Decisions (Disposition Recorded 2026-12-27)
 
@@ -55,5 +55,8 @@
 | 2026-12-27 | `DEC-M02-05` | **RESOLVED** — admin-authenticated provisioning API + seed bootstrap admin; implementation in `C02-03`. |
 | 2026-12-27 | `BLK-M01-03` | **OPEN** — no isolated Neon credentials; live DB tests remain `BLOCKED`. |
 | 2026-12-27 | `C02-02` Build Mode | Authorized and implemented within scope; Test Mode awaiting explicit human approval. |
+| 2026-12-27 | `C02-03` Build Mode entry check | **BLOCKED at entry gate** — human commit `e511898` ("build M02 C03 Start") committed `C02-02` Build changes and `build/build C02-03.md`, but no post-Build `C02-02` Test Mode or Code Review approval is recorded (`C02-02-TEST-REPORT.md` and `C02-02-CODE-REVIEW.md` remain the pre-Build FAIL/REJECTED reports; `PROGRESS.md` §2B still says Test Mode pending human approval and `C02-03` not authorized; line 59 above states these approvals do not authorize `C02-03`). No `C02-03` source, schema, dependency, or migration changes made. |
+| 2026-12-27 | `C02-03` Test Mode | Executed against unchanged `HEAD` `e511898`: implementation and `C02-03-IMPLEMENTATION-REPORT.md` absent; `C02-03-TEST-REPORT.md` recorded **FAIL** (`T-M02-06`–`T-M02-10`; `DEF-C02-03-01` Critical, `DEF-C02-03-02`–`05` High); baseline `tsc --noEmit` PASS, 20/20 existing tests PASS, static secret scan PASS, `drizzle-kit check` PASS (placeholder env); live DB `BLOCKED` (`BLK-M01-03`); no source/schema/dependency change as required by Test Mode rules. |
+| 2026-12-27 | `C02-03` Code Review | Reviewed against `HEAD` `e511898`: no C02-03 implementation or `C02-03-IMPLEMENTATION-REPORT.md`; `FND-C02-03-01` Critical, `FND-C02-03-02`–`04` High, `FND-C02-03-05` Medium, `FND-C02-03-06` Low, `FND-C02-03-07` Informational; baseline `tsc --noEmit` PASS, 20/20 tests PASS, `drizzle-kit check` PASS (placeholder env); live DB `BLOCKED` (`BLK-M01-03`); no source/schema/dependency change. | **REJECTED** — not approved; return to Build only after entry-gate resolution and explicit authorization; stopped before `C02-04`. |
 
 > These approvals/waivers do not close M00 or M01, do not resolve `BLK-M01-03`, do not authorize migrations, and do not authorize `C02-03`.
