@@ -61,3 +61,24 @@ Not written: `M03-IMPLEMENTATION-PLAN.md`, `M03-CHAPTER-MAP.md`, `M03-TASK-BREAK
 Baseline checks against the unchanged repository: `./node_modules/.bin/tsc --noEmit` exit `0`; `node --experimental-strip-types --test test/env.test.mjs test/schema.test.mjs test/auth.test.mjs` → `tests 20`, `pass 20`, `fail 0`. Live DB checks NOT RUN (`BLK-M01-03`).
 
 **Outcome**: `C03-01` Build Mode stopped at §1; no design tokens, components, styling, dependency, config, or source change. `C03-01` is not ready for Test Mode. Resolution requires §4 items 1–5 plus an M03 plan set and explicit `C03-01` Build authorization.
+
+## 7. `C03-02` Build Mode Entry Check (2026-12-29, baseline `ffb2260`)
+
+`build/build C03-02.md` §1 requires confirming that `C03-01` received formal human approval and stopping when approval, architecture decisions, or required prerequisites are missing. Checked against `HEAD` `ffb2260` (`build M03 C02`: documentation and prompts only — no `src/`, `package.json`, or `tsconfig.json` change); **BLOCKED at entry gate — no `C03-02` task executed, no file created or modified by Build Mode**.
+
+| # | `build/build C03-02.md` §1 requirement | Observed state | Result |
+| :---: | :--- | :--- | :---: |
+| 1 | `C03-01` formal human approval (`:34`) | `C03-01-APPROVAL.md` §3 decision **`REJECTED`**, §5 human approval **NOT GRANTED**, §6 `C03-02` **NOT AUTHORIZED**; `C03-01-CODE-REVIEW.md` §13 verdict `REJECTED`; `C03-01-TEST-REPORT.md` verdict `BLOCKED` | **BLOCKED** |
+| 2 | Approved M03 Implementation Plan, Chapter Map, Task Breakdown, Dependency Map, Acceptance Criteria, Test Plan, Security Plan (`:17-23`) | All seven M03 plan artifacts absent; `docs/10-tasks/milestones/M03/` contains only `PREREQUISITE-VALIDATION.md`, `C03-01-TEST-REPORT.md`, `C03-01-CODE-REVIEW.md`, `C03-01-APPROVAL.md` | **BLOCKED** |
+| 3 | `C03-01` implementation report (`:24`) | `C03-01-IMPLEMENTATION-REPORT.md` absent | **BLOCKED** |
+| 4 | `C03-01` test report and code review report (`:25-26`) | Present; verdicts `BLOCKED` and `REJECTED` respectively — no approved chapter to build on | **FAIL** |
+| 5 | Existing application routes and layouts (`:28`, §6) | `src/app/` contains only `api/auth/[...all]/route.ts`; no `layout.tsx`, `page.tsx`, route groups, or protected route groups | **BLOCKED** |
+| 6 | Existing authentication and RBAC implementation (`:29`, §5) | `rg "getServerSession\|requireRole\|requireSession\|SessionUser" src` → no matches; `src/modules/` and `src/lib/rbac.ts` absent; `C02-03`–`C02-06` unimplemented; `M02/MILESTONE-CLOSURE.md:7-8,131` — M02 `REJECTED`/`NOT COMPLETE`, `M03` `NOT AUTHORIZED` | **BLOCKED** |
+| 7 | Existing Design System components and UI conventions (`:30-31`, §3) | `src/components/` absent; 0 `*.tsx`, 0 `*.css` under `src/`; `rg -c "className\|use client\|design-token\|--color-\|tokens\." src` → no matches; `tsconfig.json` has no `jsx`, `lib: ["ES2022"]`, `include` without `.tsx`; no Tailwind/PostCSS config | **BLOCKED** |
+| 8 | Existing testing architecture and approved stack (`:32`, §11-§12) | `tailwindcss`, `@tailwindcss/postcss`, `clsx`, `tailwind-merge`, `class-variance-authority`, `lucide-react`, `motion`, `@radix-ui/react-dialog`, `@types/react`, `@types/react-dom`, `vitest`, `@playwright/test`, `@axe-core/playwright`, `eslint` absent from `node_modules`; `package.json` scripts only `typecheck`, `test`, `db:generate`, `db:migrate`, `db:check` (no `dev`, `build`, `lint`) | **BLOCKED** |
+| 9 | Approved SDD, TECH-STACK, MODULE-MAP, ADRs (`:11-16`) | `docs/02-architecture/{SDD,TECH-STACK,MODULE-MAP}.md`, `ADR-001`–`ADR-006` present | **PASS (documents only)** |
+| 10 | `C03-02` prompt and test prompt present | `build/build C03-02.md` 7,511 bytes committed in `ffb2260`; `test/test_C03-02.md` is a 0-byte file — no test specification; presence confers no authorization | **BLOCKED** |
+
+Baseline checks against the unchanged repository: `./node_modules/.bin/tsc --noEmit` exit `0`; `node --experimental-strip-types --test test/env.test.mjs test/schema.test.mjs test/auth.test.mjs` → `tests 20`, `pass 20`, `fail 0`. Live DB checks NOT RUN (`BLK-M01-03`).
+
+**Outcome**: `C03-02` Build Mode stopped at §1 (`build/build C03-02.md:34-36`); no application shell, navigation, profile area, route, layout, styling, dependency, config, or source change. `C03-02` is not implemented and not ready for Test Mode. Resolution requires §4 items 1–5, an approved `C03-01` closure, an approved M03 plan set, the frontend baseline install, and explicit `C03-02` Build authorization.
