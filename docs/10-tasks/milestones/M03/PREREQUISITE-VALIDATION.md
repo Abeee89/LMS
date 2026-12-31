@@ -105,3 +105,26 @@ Baseline checks against the unchanged repository: `./node_modules/.bin/tsc --noE
 Baseline checks against the unchanged repository: `./node_modules/.bin/tsc --noEmit` exit `0`; `node --experimental-strip-types --test test/env.test.mjs test/schema.test.mjs test/auth.test.mjs` → `tests 20`, `pass 20`, `fail 0`; `git diff --name-only -- src package.json tsconfig.json` → 0 lines. Live DB checks NOT RUN (`BLK-M01-03`).
 
 **Outcome**: `C03-03` Build Mode stopped at §1 (`build/build C03-03.md:10-18`); no Admin Dashboard source, no dependencies, no source, config, or test change. `C03-03` is not implemented and not ready for Test Mode. Resolution requires §4 items 1–5, an approved `C03-01` closure, an approved `C03-02` closure, an approved M03 plan set with `C03-03` acceptance criteria, and explicit `C03-03` Build authorization.
+
+## 9. `C03-04` Build Mode Entry Check (2026-12-30, baseline `6a65462`)
+
+`build/build C03-04.md` §MANDATORY PRECONDITION requires `C03-03` Admin Dashboard to have completed Build, Test, Code Review, and formal human approval; if the approval record is missing, stop and report `BLOCKED`; do not infer approval from successful tests or implementation completion.
+
+| # | `build/build C03-04.md` §MANDATORY PRECONDITION requirement | Observed state | Result |
+| :---: | :--- | :--- | :---: |
+| 1 | `C03-03` formal human approval (`:10-18`) | `C03-03-APPROVAL.md` §3 decision **`REJECTED`**, §5 human approval **NOT GRANTED**, §6 `C03-04` **NOT AUTHORIZED** | **BLOCKED** |
+| 2 | `C03-03` Build completed | Build stopped at its §1 entry gate (`IMPLEMENTATION-LOG.md` row 68; `PREREQUISITE-VALIDATION.md` §8); `C03-03-IMPLEMENTATION-REPORT.md` absent | **BLOCKED** |
+| 3 | `C03-03` Test completed | `C03-03-TEST-REPORT.md` §14 verdict **`BLOCKED`** — 34 cases: 32 `BLOCKED`, 2 baseline-only `PASS`, 0 executed | **BLOCKED** |
+| 4 | `C03-03` Code Review completed and approved | `C03-03-CODE-REVIEW.md` §14 verdict **`REJECTED`** — `FND-C03-03-01` Critical, `02`–`06` High open | **BLOCKED** |
+| 5 | Approved M03 plan, `C03-04` acceptance criteria, `C03-04` specification (`:21-25,39`) | All 7 M03 plan artifacts absent; no `C03-04` specification, metric definitions, or data contract | **BLOCKED** |
+| 6 | `C03-01`/`C03-02`/`C03-03` implementation artifacts and approval records (`:29`) | All three implementation reports absent; all three approval records **`REJECTED`** | **BLOCKED** |
+| 7 | Existing dashboard, database, API conventions (`:30`, §4) | `find src -type f` → 11 baseline files; 0 `*.tsx`/`*.css`; `src/app/` only `api/auth/[...all]/route.ts`; `src/components/` and `src/modules/` absent; no dashboard page, query, or API | **BLOCKED** |
+| 8 | `C03-01` design system and `C03-02` shell (`:68-72`) | `src/components/` absent; 0 token usages; no `layout.tsx`, no shell, no navigation | **BLOCKED** |
+| 9 | Server-side session/RBAC utilities (`:58-65`) | `rg "getServerSession\|requireRole\|requireSession\|SessionUser" src` → 0 matches; `src/lib/rbac.ts` absent; `C02-03`–`C02-06` unimplemented | **BLOCKED** |
+| 10 | Approved SDD, TECH-STACK, MODULE-MAP, ADRs, RBAC matrix, design docs (`:26-32`) | `docs/02-architecture/*`, `ADR-001`–`ADR-006`, `M02/AUTHORIZATION-MATRIX.md`, `docs/05-ux/*` present | **PASS (documents only)** |
+| 11 | Toolchain and test runner (`:79-87`) | `tailwindcss`, `@types/react`, `vitest`, `@playwright/test`, `@axe-core/playwright`, `clsx`, `lucide-react`, `motion`, `eslint` absent from `node_modules`; `package.json` has no `dev`/`build`/`lint` scripts; `tsconfig.json` no `jsx` | **BLOCKED** |
+| 12 | `C03-04` prompt and test prompt present | `build/build C03-04.md` present (committed `6a65462`; worktree copy user-modified, 113 lines / 4,235 bytes); `test/test_C03-04.md` present (112 lines, 3,629 bytes, untracked, user-supplied mid-session) — presence confers no authorization | **PASS (prompts only)** |
+
+Baseline checks against the unchanged repository: `./node_modules/.bin/tsc --noEmit` exit `0`; `node --experimental-strip-types --test test/env.test.mjs test/schema.test.mjs test/auth.test.mjs` → `tests 20`, `pass 20`, `fail 0`; `git diff --name-only 7434baf HEAD -- src package.json tsconfig.json` → 0 lines. Live DB checks NOT RUN (`BLK-M01-03`).
+
+**Outcome**: `C03-04` Build Mode stopped at §MANDATORY PRECONDITION (`build/build C03-04.md:10-18`); no Teacher Dashboard source, dependency, config, or test change. `C03-04` is not implemented and not ready for Test Mode. Resolution requires §4 items 1–5, an approved `C03-01` closure, an approved `C03-02` closure, an approved `C03-03` closure with a `C03-04` specification, a companion `test/test_C03-04.md`, and explicit `C03-04` Build authorization (`C03-04-IMPLEMENTATION-REPORT.md` §11).

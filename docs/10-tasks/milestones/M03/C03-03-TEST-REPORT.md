@@ -206,3 +206,28 @@ All probes in §10.1 were re-run at 2026-12-30 against `HEAD` `218c3b0`; results
 **`BLOCKED`** (one of the three allowed by `test/test_C03-03md` QA VERDICT: PASS, FAIL, BLOCKED). Mandatory precondition unmet: `C03-03` Build Mode reported `BLOCKED` at its §1 entry gate (`build/build C03-03.md:10-18`; `IMPLEMENTATION-LOG.md` row 68; `PREREQUISITE-VALIDATION.md` §8), never `READY FOR TEST`. No `C03-03` implementation or `C03-03-IMPLEMENTATION-REPORT.md`; no approved M03 plan or `C03-03` acceptance criteria; no RBAC utilities; no test tooling. Counts: 34 local cases — 32 `BLOCKED`, 2 baseline-only `PASS`, 0 `FAIL`, 0 `NOT RUN`. Baseline checks (`tsc --noEmit` exit 0; 20/20 existing tests) validate only the pre-existing baseline.
 
 **Not ready for Code Review.** Stop; do not begin Code Review Mode. Unblocking sequence: `PREREQUISITE-VALIDATION.md` §4 items 1–5 → M02 closure `COMPLETE` and `M03` authorization → approved M03 plan set incl. `M03-TEST-PLAN.md`, `M03-ACCEPTANCE-CRITERIA.md` → frontend baseline install → `C03-01` closure approval → `C03-02` Build/Test/Review/closure approval → explicit `C03-03` Build authorization → `C03-03` Build → re-run this test prompt.
+
+## 15. Addendum — Re-Run Against Canonical Prompt Path (2026-12-30)
+
+- **Trigger**: human owner renamed the test prompt from `test/test_C03-03md` to `test/test_C03-03.md` (worktree: `D test/test_C03-03md`, `?? test/test_C03-03.md`). Content verified identical to the committed typo-path prompt (107 lines, 3,778 bytes; MD5 `73b43844c7ed6acc69b8ba3d3f70834f` both sides).
+- **Baseline**: branch `main`, HEAD `6a65462` (`build M03 C04`); `git diff --name-only HEAD -- src package.json tsconfig.json` → 0 lines.
+- **Entry gate (`test/test_C03-03.md:8-9`, `MANDATORY PRECONDITION`)**: **unmet — unchanged.** `C03-03` Build Mode still reports `BLOCKED` at its §1 entry gate (`IMPLEMENTATION-LOG.md` row 68; `PREREQUISITE-VALIDATION.md` §8); `C03-03-IMPLEMENTATION-REPORT.md` absent; `C03-03-APPROVAL.md` §3 `REJECTED`, §6 `C03-04` `NOT AUTHORIZED`; `M03` `NOT AUTHORIZED` (`M02/MILESTONE-CLOSURE.md:131`); M02 `REJECTED`/`NOT COMPLETE` (`:7-8`).
+
+| Re-verified probe | Result |
+| :--- | :--- |
+| `find src -type f` | 11 baseline files |
+| `find src -name "*.tsx" -o -name "*.css" -o -name "middleware.ts"` | 0 |
+| `ls src/app` | `api` only (`api/auth/[...all]/route.ts`) |
+| `ls src/lib src/modules` | `src/lib` = `auth.ts`, `env.ts`; `src/modules` absent |
+| `rg "getServerSession\|requireRole\|requireSession\|SessionUser" src` | 0 matches |
+| `rg -i "admin\|dashboard" src` | 1 match — `src/db/schema/enums.ts:4` (`"admin"` role enum) |
+| `node_modules` probe (16 packages) | all 16 ABSENT |
+| `package.json` scripts | `typecheck`, `test`, `db:generate`, `db:migrate`, `db:check` |
+| `tsconfig.json` `jsx` | absent |
+| `ls docs/10-tasks/milestones/M03/` | no `C03-03-IMPLEMENTATION-REPORT.md`, no M03 plan artifact (`M03-*-PLAN/MAP/TASKS/CRITERIA` absent) |
+| `./node_modules/.bin/tsc --noEmit` | exit `0` (baseline only) |
+| `node --experimental-strip-types --test test/env.test.mjs test/schema.test.mjs test/auth.test.mjs` | `tests 20`, `pass 20`, `fail 0` (baseline only) |
+
+**Verdict: `BLOCKED` — unchanged.** Case counts unchanged: 34 local cases — 32 `BLOCKED`, 2 baseline-only `PASS` (`T-C03-03-30`, `-34`), 0 `FAIL`, 0 `NOT RUN`, 0 executed. `DEF-C03-03-07` (prompt path) is resolved by the rename; `DEF-C03-03-01`–`06` remain `OPEN`, `DEF-C03-03-08` `ACKNOWLEDGED`. The report's historical references to `test/test_C03-03md` describe the file as it existed at test time and are not rewritten.
+
+**Not ready for Code Review.** Re-run this prompt only after `C03-03` Build Mode reports `READY FOR TEST` (unblocking sequence unchanged — see §14).

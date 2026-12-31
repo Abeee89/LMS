@@ -15,6 +15,7 @@ const authSchema = {
 
 export function createAuth(
   source: Record<string, string | undefined> = process.env,
+  options: { allowSignUp?: boolean } = {},
 ) {
   const authEnv = parseAuthEnv(source);
   const databaseEnv = parseRuntimeDatabaseEnv(source);
@@ -26,7 +27,10 @@ export function createAuth(
       secret: authEnv.BETTER_AUTH_SECRET,
       baseURL: authEnv.BETTER_AUTH_URL,
       trustedOrigins: [authEnv.APP_ORIGIN],
-      emailAndPassword: { enabled: true },
+      emailAndPassword: {
+        enabled: true,
+        disableSignUp: options.allowSignUp !== true,
+      },
       user: {
         additionalFields: {
           role: {
