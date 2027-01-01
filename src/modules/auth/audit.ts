@@ -2,9 +2,14 @@ export interface AuditEvent {
   action:
     | "USER_ROLE_CHANGED"
     | "USER_DEACTIVATED"
+    | "CLASS_CREATED"
+    | "CLASS_UPDATED"
+    | "CLASS_ARCHIVED"
     | "CLASS_CODE_CREATED"
     | "LOGIN_FAILED"
-    | "STUDENT_REGISTERED";
+    | "STUDENT_ENROLLED"
+    | "STUDENT_REGISTERED"
+    | "CLASS_MEMBER_REMOVED";
   actorId: string | null;
   targetId?: string | null;
   metadata?: Record<string, string | number | boolean | null>;

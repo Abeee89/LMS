@@ -73,5 +73,6 @@ export function getDefaultRateLimitStore(): InMemoryRateLimiterStore {
 }
 
 export const AUTH_RATE_LIMIT = { limit: 10, windowMs: 60_000 };
+export const STANDARD_RATE_LIMIT = { limit: 120, windowMs: 60_000 };
 export const CLASS_CODE_RATE_LIMIT = { limit: 30, windowMs: 60_000 };
 export const ENROLLMENT_RATE_LIMIT = { limit: 10, windowMs: 60_000 };

@@ -18,7 +18,7 @@ import {
 import { recordAuditEvent } from "../../../../../../modules/auth/audit.ts";
 import { requireOwnerSession } from "../../../../../../modules/auth/guards.ts";
 import { getRequestSession } from "../../../../../../modules/auth/session.ts";
-import { createClassCode } from "../../../../../../modules/classroom/enrollment.ts";
+import { createClassCode } from "../../../../../../modules/classroom/class-lifecycle.ts";
 import { createClassCodeSchema } from "../../../../../../modules/classroom/validation.ts";
 
 const limiter = createRateLimiter({

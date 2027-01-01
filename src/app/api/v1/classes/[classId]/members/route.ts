@@ -1,16 +1,15 @@
 import { eq } from "drizzle-orm";
-import { z } from "zod";
 
 import { withServerDb } from "../../../../../../db/server.ts";
 import { classes } from "../../../../../../db/schema/index.ts";
-import {
-  NotFoundError,
-  toErrorResponse,
-  ValidationError,
-} from "../../../../../../lib/errors.ts";
-import { requireRoleSession } from "../../../../../../modules/auth/guards.ts";
+import { NotFoundError, toErrorResponse, ValidationError } from "../../../../../../lib/errors.ts";
+import { requireOwnerSession, requireRoleSession } from "../../../../../../modules/auth/guards.ts";
 import { getRequestSession } from "../../../../../../modules/auth/session.ts";
 import { listClassMembers } from "../../../../../../modules/analytics/queries.ts";
+import {
+  memberStatusFilterSchema,
+  uuidSchema,
+} from "../../../../../../modules/classroom/validation.ts";
 
 export async function GET(
   request: Request,
@@ -18,15 +17,17 @@ export async function GET(
 ) {
   try {
     const session = await getRequestSession(request);
-    const current = requireRoleSession(session, ["admin", "teacher"]);
+    requireRoleSession(session, ["admin", "teacher"]);
     const { classId } = await context.params;
-    if (!z.string().uuid().safeParse(classId).success) {
+    if (!uuidSchema.safeParse(classId).success) {
       throw new ValidationError("ID kelas tidak valid.");
     }
 
     const url = new URL(request.url);
-    const statusParam = url.searchParams.get("status") ?? "active";
-    if (statusParam !== "active" && statusParam !== "removed") {
+    const statusParam = memberStatusFilterSchema.safeParse(
+      url.searchParams.get("status") ?? "active",
+    );
+    if (!statusParam.success) {
       throw new ValidationError("Status harus active atau removed.");
     }
 
@@ -39,10 +40,8 @@ export async function GET(
       if (!classRow) {
         throw new NotFoundError("Kelas tidak ditemukan.");
       }
-      if (current.user.role === "teacher" && classRow.teacherId !== current.user.id) {
-        throw new NotFoundError("Kelas tidak ditemukan.");
-      }
-      return listClassMembers(db, classId, statusParam);
+      requireOwnerSession(session, classRow);
+      return listClassMembers(db, classRow.id, statusParam.data);
     });
 
     return Response.json({ data: members });

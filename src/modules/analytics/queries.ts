@@ -1,4 +1,4 @@
-import { and, count, desc, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 
 import type { ServerDb } from "../../db/server.ts";
 import {
@@ -7,8 +7,10 @@ import {
   classes,
   learningMaterials,
   learningModules,
+  subjects,
   users,
 } from "../../db/schema/index.ts";
+import { listActiveClassCodes } from "../classroom/class-lifecycle.ts";
 
 export interface TeacherClassSummary {
   id: string;
@@ -29,6 +31,66 @@ export interface TeacherDashboardData {
     activeStudents: number;
     publishedModules: number;
     materials: number;
+  };
+}
+
+export interface SubjectOption {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export interface TeacherClassDetail {
+  id: string;
+  name: string;
+  academicYear: string;
+  subjectId: string;
+  subjectName: string;
+  isActive: boolean;
+  createdAt: string;
+  activeCodes: Awaited<ReturnType<typeof listActiveClassCodes>>;
+}
+
+export async function listSubjects(db: ServerDb): Promise<SubjectOption[]> {
+  return db
+    .select({ id: subjects.id, code: subjects.code, name: subjects.name })
+    .from(subjects)
+    .orderBy(asc(subjects.name));
+}
+
+export async function getTeacherClassDetail(
+  db: ServerDb,
+  classId: string,
+  teacherId: string,
+): Promise<TeacherClassDetail | null> {
+  const [row] = await db
+    .select({
+      id: classes.id,
+      name: classes.name,
+      academicYear: classes.academicYear,
+      subjectId: classes.subjectId,
+      subjectName: subjects.name,
+      isActive: classes.isActive,
+      createdAt: classes.createdAt,
+    })
+    .from(classes)
+    .innerJoin(subjects, eq(subjects.id, classes.subjectId))
+    .where(and(eq(classes.id, classId), eq(classes.teacherId, teacherId)))
+    .limit(1);
+  if (!row) {
+    return null;
+  }
+
+  const activeCodes = await listActiveClassCodes(db, row.id);
+  return {
+    id: row.id,
+    name: row.name,
+    academicYear: row.academicYear,
+    subjectId: row.subjectId,
+    subjectName: row.subjectName,
+    isActive: row.isActive,
+    createdAt: row.createdAt.toISOString(),
+    activeCodes,
   };
 }
 

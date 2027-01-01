@@ -2,37 +2,69 @@ import { and, eq, sql } from "drizzle-orm";
 
 import type { ServerDb } from "../../db/server.ts";
 import { classCodes, classMembers, classes } from "../../db/schema/index.ts";
-import { ConflictError, InvalidClassCodeError, NotFoundError } from "../../lib/errors.ts";
-import { generateClassCode } from "./class-codes.ts";
+import { ConflictError, InvalidClassCodeError } from "../../lib/errors.ts";
+import { normalizeClassCode } from "./class-codes.ts";
 
 export interface EnrollInput {
   classCode: string;
   studentId: string;
 }
 
+export interface ClassCodeUsabilityState {
+  isActive: boolean;
+  expiresAt: Date | null;
+  maxUses: number | null;
+  usedCount: number;
+}
+
+export type MembershipAction = "create" | "reactivate" | "conflict";
+
+export function isClassCodeUsable(
+  code: ClassCodeUsabilityState,
+  now: number = Date.now(),
+): boolean {
+  if (!code.isActive) return false;
+  if (code.expiresAt !== null && code.expiresAt.getTime() <= now) return false;
+  if (code.maxUses !== null && code.usedCount >= code.maxUses) return false;
+  return true;
+}
+
+export function decideMembershipAction(
+  existing: { status: string } | null | undefined,
+): MembershipAction {
+  if (!existing) return "create";
+  return existing.status === "active" ? "conflict" : "reactivate";
+}
+
 export async function enrollWithClassCode(
   db: ServerDb,
   input: EnrollInput,
 ): Promise<{ classId: string; className: string; joinedAt: Date }> {
+  const normalizedCode = normalizeClassCode(input.classCode);
+
   return db.transaction(async (tx) => {
     const [codeRow] = await tx
       .select()
       .from(classCodes)
-      .where(eq(classCodes.code, input.classCode))
+      .where(eq(classCodes.code, normalizedCode))
       .for("update")
       .limit(1);
 
-    if (
-      !codeRow ||
-      !codeRow.isActive ||
-      (codeRow.expiresAt !== null && codeRow.expiresAt.getTime() <= Date.now()) ||
-      (codeRow.maxUses !== null && codeRow.usedCount >= codeRow.maxUses)
-    ) {
+    if (!codeRow || !isClassCodeUsable(codeRow)) {
+      throw new InvalidClassCodeError();
+    }
+
+    const [classRow] = await tx
+      .select({ id: classes.id, name: classes.name, isActive: classes.isActive })
+      .from(classes)
+      .where(eq(classes.id, codeRow.classId))
+      .limit(1);
+    if (!classRow || !classRow.isActive) {
       throw new InvalidClassCodeError();
     }
 
     const [existing] = await tx
-      .select()
+      .select({ id: classMembers.id, status: classMembers.status })
       .from(classMembers)
       .where(
         and(
@@ -42,95 +74,60 @@ export async function enrollWithClassCode(
       )
       .limit(1);
 
-    if (existing && existing.status === "active") {
+    const action = decideMembershipAction(existing);
+    if (action === "conflict") {
       throw new ConflictError("Anda sudah terdaftar di kelas ini.");
     }
 
-    const [classRow] = await tx
-      .select()
-      .from(classes)
-      .where(eq(classes.id, codeRow.classId))
-      .limit(1);
-    if (!classRow) {
-      throw new NotFoundError("Kelas tidak ditemukan.");
+    let joinedAt: Date;
+    if (action === "create") {
+      const [inserted] = await tx
+        .insert(classMembers)
+        .values({
+          classId: codeRow.classId,
+          studentId: input.studentId,
+          joinedViaCodeId: codeRow.id,
+          status: "active",
+        })
+        .onConflictDoNothing({
+          target: [classMembers.classId, classMembers.studentId],
+        })
+        .returning({ joinedAt: classMembers.joinedAt });
+      if (!inserted) {
+        throw new ConflictError("Anda sudah terdaftar di kelas ini.");
+      }
+      joinedAt = inserted.joinedAt;
+    } else {
+      const [reactivated] = await tx
+        .update(classMembers)
+        .set({
+          status: "active",
+          joinedViaCodeId: codeRow.id,
+          joinedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(classMembers.classId, codeRow.classId),
+            eq(classMembers.studentId, input.studentId),
+            eq(classMembers.status, "removed"),
+          ),
+        )
+        .returning({ joinedAt: classMembers.joinedAt });
+      if (!reactivated) {
+        throw new ConflictError("Anda sudah terdaftar di kelas ini.");
+      }
+      joinedAt = reactivated.joinedAt;
     }
-
-    await tx
-      .insert(classMembers)
-      .values({
-        classId: codeRow.classId,
-        studentId: input.studentId,
-        joinedViaCodeId: codeRow.id,
-        status: "active",
-      })
-      .onConflictDoUpdate({
-        target: [classMembers.classId, classMembers.studentId],
-        set: { status: "active", joinedViaCodeId: codeRow.id },
-      });
 
     await tx
       .update(classCodes)
       .set({ usedCount: sql`${classCodes.usedCount} + 1` })
       .where(eq(classCodes.id, codeRow.id));
 
-    const [member] = await tx
-      .select()
-      .from(classMembers)
-      .where(
-        and(
-          eq(classMembers.classId, codeRow.classId),
-          eq(classMembers.studentId, input.studentId),
-        ),
-      )
-      .limit(1);
-
     return {
       classId: classRow.id,
       className: classRow.name,
-      joinedAt: member?.joinedAt ?? new Date(),
+      joinedAt,
     };
-  });
-}
-
-export async function createClassCode(
-  db: ServerDb,
-  input: {
-    classId: string;
-    createdBy: string;
-    maxUses?: number;
-    expiresAt?: Date;
-    deactivatePrevious?: boolean;
-  },
-): Promise<{ id: string; code: string; expiresAt: Date | null }> {
-  return db.transaction(async (tx) => {
-    if (input.deactivatePrevious) {
-      await tx
-        .update(classCodes)
-        .set({ isActive: false })
-        .where(
-          and(eq(classCodes.classId, input.classId), eq(classCodes.isActive, true)),
-        );
-    }
-
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      const code = generateClassCode();
-      try {
-        const [row] = await tx
-          .insert(classCodes)
-          .values({
-            classId: input.classId,
-            code,
-            createdBy: input.createdBy,
-            maxUses: input.maxUses ?? null,
-            expiresAt: input.expiresAt ?? null,
-          })
-          .returning({ id: classCodes.id, code: classCodes.code, expiresAt: classCodes.expiresAt });
-        return row;
-      } catch {
-        continue;
-      }
-    }
-
-    throw new ConflictError("Gagal membuat kode kelas unik.");
   });
 }

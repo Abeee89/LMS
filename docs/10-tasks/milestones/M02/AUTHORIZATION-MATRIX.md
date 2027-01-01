@@ -22,11 +22,12 @@ Role is always read from the database `users.role` for the validated session use
 | `GET /api/v1/classes` | All classes | Own classes only (`classes.teacher_id = session.user.id`) | Enrolled classes only (active `class_members`) | `401` | Response filtered at query level, not post-filter |
 | `POST /api/v1/classes` | Allowed | Allowed (created with self as `teacher_id`) | `403` | `401` | Teacher cannot set another `teacher_id` |
 | `GET /api/v1/classes/:classId` | Allowed | Owner only | Enrolled active only | `401` | Cross-owner/non-member → `403` |
+| `PATCH /api/v1/classes/:classId` *(added 2027-01-01, `DEC-M04-05`)* | Allowed | Owner only | `403` | `401` | Update `name` and/or archive `is_active=false`; `isActive: true` rejected; no hard delete |
 | `POST /api/v1/classes/:classId/codes` | Allowed | Owner only | `403` | `401` | `maxUses >= 1`, future `expiresAt`; `deactivatePrevious` optional; rate limited `30/min/user` |
 | `GET /api/v1/classes/:classId/codes` (if implemented) | Allowed | Owner only | `403` | `401` | Do not expose codes to students |
-| `POST /api/v1/enrollments` | Allowed (for self only if applicable) | `403` (not a student enrollment path) | Self only, valid code | `401` | Atomic cap check; duplicate → `409`; rate limited `10/min/user` |
-| `GET /api/v1/classes/:classId/members` | Allowed | Owner only | Own enrollment only or `403` per approved spec | `401` | No cross-class leakage |
-| `POST /api/v1/classes/:classId/members/:studentId/remove` (roadmap) | Allowed | Owner only | `403` | `401` | `class_members.status='removed'` |
+| `POST /api/v1/enrollments` | Allowed (for self only if applicable) | `403` (not a student enrollment path) | Self only, valid code | `401` | Atomic cap check (code row lock); duplicate → `409`; removed member re-enrollment reactivates the same row (`DEC-M04-03`); archived class → `400 INVALID_CLASS_CODE`; `studentId` derived from session only; rate limited `10/min/user`; no `GET /api/v1/enrollments` handler (`FND-M04-04` removed) |
+| `GET /api/v1/classes/:classId/members` | Allowed | Owner only | `403` | `401` | No cross-class leakage; `?status=active\|removed` (default `active`); cross-owner teacher → `403`, missing class → `404` (`DEC-M04-09`, `C04-03`) |
+| `POST /api/v1/classes/:classId/members/:studentId/remove` *(implemented in `C04-03`, `DEC-M04-01`)* | Allowed | Owner only | `403` | `401` | `class_members.status='removed'`; no hard delete; idempotent (`DEC-M04-10`); audit `CLASS_MEMBER_REMOVED`; rate limited Standard |
 | `GET /api/v1/admin/users` | Allowed | `403` | `403` | `401` | Pagination/filter validation |
 | `POST /api/v1/admin/users` (create teacher) | Allowed | `403` | `403` | `401` | Teacher creation needs no class code (`FR-AUTH-005`) |
 | `PATCH /api/v1/admin/users/:userId` | Allowed | `403` | `403` | `401` | Role/status change; deactivation deletes sessions + audit log; cannot demote/deactivate own last admin unless approved |

@@ -29,7 +29,7 @@ No approved `C03-05` acceptance criteria exist (`M03-ACCEPTANCE-CRITERIA.md:13` 
 
 | Local criterion | Source (`test/test_C03-05.md`) | Cases | Result |
 | :--- | :--- | :---: | :---: |
-| `AC-C03-05-01` | §1 Route access and authorization | `T-C03-05-01`–`09` | 4 PASS (static), 3 BLOCKED, 1 NOT RUN, 1 PASS (static) |
+| `AC-C03-05-01` | §1 Route access and authorization | `T-C03-05-01`–`09` | 5 PASS (static), 3 BLOCKED, 1 NOT RUN |
 | `AC-C03-05-02` | §2 Student data scope and isolation | `T-C03-05-10`–`15` | 1 PASS (static, vacuous), 5 BLOCKED |
 | `AC-C03-05-03` | §3 Dashboard functionality | `T-C03-05-16`–`20` | 3 FAIL, 1 PASS (static), 1 BLOCKED |
 | `AC-C03-05-04` | §4 UI states | `T-C03-05-21`–`25` | 3 FAIL, 2 BLOCKED |

@@ -34,7 +34,7 @@
 - **Roles**: Public (creates `student` only)
 - **Request**: `{ "name": string, "email": string, "password": string, "classCode": string }`
 - **Response (`201`)**: `{ "data": { "user": { "id": uuid, "name": string, "role": "student" }, "enrolledClass": { "id": uuid, "name": string } } }` + `Set-Cookie`
-- **Validation**: `name` (2–120 chars), valid `email`, `password` (8–128 chars, complexity), `classCode` (trimmed uppercase 6–16 alphanumeric). Atomic transaction validates `class_codes.is_active`, `expires_at`, `max_uses`.
+- **Validation**: `name` (2–120 chars), valid `email`, `password` (8–128 chars, complexity), `classCode` (trimmed uppercase 6–16 alphanumeric). Atomic transaction validates `class_codes.is_active`, `expires_at`, `max_uses`, and `classes.is_active` (archived class → `400 INVALID_CLASS_CODE`). Duplicate email race → `409 CONFLICT`; created user deleted if the membership transaction fails.
 - **Errors**: `400 VALIDATION_ERROR`, `400 INVALID_CLASS_CODE`, `409 CONFLICT` (email already registered), `429 RATE_LIMITED`.
 - **Rate Limit**: Auth Strict (`10/min/IP`).
 
@@ -54,8 +54,23 @@
 - **Roles**: `teacher`, `admin`
 - **Request**: `{ "name": string, "subjectId": uuid, "academicYear": string }`
 - **Response (`201`)**: `{ "data": { "id": uuid, "name": string, "initialClassCode": { "id": uuid, "code": string } } }`
-- **Validation**: `name` (2–120 chars), `subjectId` must exist.
+- **Validation**: `name` (2–120 chars), `subjectId` must exist. `classes.teacher_id` is always the session user; a client-supplied `teacherId` is ignored. Class and initial class code are created in one transaction (`CREATE` with CSPRNG 8-char code, DB-unique retry). Duplicate `name` + `academicYear` is allowed (`DEC-M04-07`).
 - **Errors**: `400 VALIDATION_ERROR`, `403 FORBIDDEN`, `404 NOT_FOUND`.
+- **Rate Limit**: Standard.
+
+### `GET /api/v1/classes/:classId` *(amended 2027-01-01, `DEC-M04-02`)*
+- **Roles**: `admin`, `teacher` (owner only), `student` (active enrolled only)
+- **Response (`200`)**: `{ "data": { "id": uuid, "name": string, "academicYear": string, "subjectId": uuid, "subjectName": string, "teacherName": string, "isActive": boolean, "createdAt": iso8601, "activeCodes"?: [{ "id": uuid, "code": string, "maxUses": number\|null, "usedCount": number, "expiresAt": iso8601\|null, "createdAt": iso8601 }] } }` — `activeCodes` is returned only to the owner teacher and admin; it is omitted for students (`AUTHORIZATION-MATRIX.md:26`).
+- **Validation**: `classId` UUID. Class code values are never returned to students.
+- **Errors**: `400 VALIDATION_ERROR` (invalid UUID), `401 UNAUTHORIZED`, `403 FORBIDDEN` (cross-owner teacher, non-member or removed student), `404 NOT_FOUND`.
+- **Rate Limit**: Standard.
+
+### `PATCH /api/v1/classes/:classId` *(amended 2027-01-01, `DEC-M04-05`)*
+- **Roles**: `teacher` (owner only), `admin`
+- **Request**: `{ "name"?: string, "isActive"?: false }` — at least one field required.
+- **Response (`200`)**: `{ "data": { "id": uuid, "name": string, "isActive": boolean } }`
+- **Validation**: `name` (2–120 chars); `isActive` accepts only `false` (archive/archive-only lifecycle per `DATA-LIFECYCLE.md:8`); `isActive: true` (reactivation) is rejected. Archiving sets `classes.is_active = false` and keeps class codes and memberships intact. No hard delete endpoint is provided (`DELETE` not supported); requests with neither field → `400 VALIDATION_ERROR`. Unknown fields are stripped.
+- **Errors**: `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN` (cross-owner teacher, student), `404 NOT_FOUND`.
 - **Rate Limit**: Standard.
 
 ### `POST /api/v1/classes/:classId/codes`
@@ -74,16 +89,26 @@
 - **Roles**: `student`
 - **Request**: `{ "classCode": string }`
 - **Response (`201`)**: `{ "data": { "classId": uuid, "className": string, "joinedAt": iso8601 } }`
-- **Validation**: Active, non-expired, under-capacity `classCode`; student not already active in class.
-- **Errors**: `400 INVALID_CLASS_CODE`, `409 CONFLICT` (already enrolled), `429 RATE_LIMITED`.
+- **Validation**: Active, non-expired, under-capacity `classCode`; active class (`classes.is_active`; archived class → `400 INVALID_CLASS_CODE`); student not already active in class. `classCode` is trimmed/uppercased; unknown body fields (e.g. `studentId`) are stripped. Re-enrollment after removal reactivates the same `class_members` row and increments `used_count` in one transaction (`DEC-M04-03`, `POST /api/v1/enrollments` amended 2027-01-01). A row lock on the code row serializes concurrent enrollments; the `class_codes_usage_check` constraint remains the backstop. No `GET /api/v1/enrollments` handler exists (`FND-M04-04` removed in `C04-02`).
+- **Errors**: `400 VALIDATION_ERROR`, `400 INVALID_CLASS_CODE`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `409 CONFLICT` (already enrolled), `429 RATE_LIMITED`.
 - **Rate Limit**: `10 req / min / user`.
 
 ### `GET /api/v1/classes/:classId/members`
 - **Roles**: `teacher` (owner), `admin`
-- **Request**: Query `?status=active`
+- **Request**: Query `?status=active|removed` (default `active`)
 - **Response (`200`)**: `{ "data": [{ "memberId": uuid, "studentId": uuid, "name": string, "email": string, "status": "active"|"removed", "joinedAt": iso8601 }] }`
-- **Errors**: `403 FORBIDDEN`, `404 NOT_FOUND`.
+- **Validation**: `classId` UUID; `status` ∈ `{active, removed}` (invalid → `400 VALIDATION_ERROR`). Cross-owner teacher → `403 FORBIDDEN`; nonexistent class → `404 NOT_FOUND` (`DEC-M04-09`; amended 2027-01-01 in `C04-03` — previously returned `404` for cross-owner).
+- **Errors**: `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
 - **Rate Limit**: Standard.
+
+### `POST /api/v1/classes/:classId/members/:studentId/remove`
+- **Roles**: `teacher` (owner), `admin` (`DEC-M04-01`, amended 2027-01-01 in `C04-03`)
+- **Request**: No body. `classId`, `studentId` are UUID path parameters.
+- **Response (`200`)**: `{ "data": { "classId": uuid, "studentId": uuid, "status": "removed", "alreadyRemoved": boolean } }`
+- **Validation**: `classId` and `studentId` must be UUIDs. Sets `class_members.status = 'removed'` only; the row and membership history are retained; the student account and `users` data are not modified; `class_codes.used_count` is not decremented. Removal is idempotent (`DEC-M04-10`): an already `removed` membership returns `200` with `alreadyRemoved: true`; a membership that does not exist for the class → `404 NOT_FOUND`.
+- **Errors**: `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN` (wrong role, non-owner teacher, untrusted origin, inactive user), `404 NOT_FOUND` (class or membership missing), `429 RATE_LIMITED`.
+- **Audit**: `CLASS_MEMBER_REMOVED` via `recordAuditEvent` (no-op until `C01-03C`).
+- **Rate Limit**: Standard (`120/min/user`).
 
 ---
 

@@ -23,6 +23,7 @@ import {
   getDefaultRateLimitStore,
 } from "../../../../../lib/rate-limit.ts";
 import { recordAuditEvent } from "../../../../../modules/auth/audit.ts";
+import { isClassCodeUsable } from "../../../../../modules/classroom/enrollment.ts";
 import { registerStudentSchema } from "../../../../../modules/classroom/validation.ts";
 
 const limiter = createRateLimiter({
@@ -34,18 +35,6 @@ function clientIp(request: Request): string {
   return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 }
 
-function isCodeUsable(code: {
-  isActive: boolean;
-  expiresAt: Date | null;
-  maxUses: number | null;
-  usedCount: number;
-}): boolean {
-  if (!code.isActive) return false;
-  if (code.expiresAt !== null && code.expiresAt.getTime() <= Date.now()) return false;
-  if (code.maxUses !== null && code.usedCount >= code.maxUses) return false;
-  return true;
-}
-
 export async function POST(request: Request) {
   try {
     assertTrustedOrigin(request);
@@ -55,7 +44,15 @@ export async function POST(request: Request) {
       throw new RateLimitError(limit.retryAfterSeconds);
     }
 
-    const body = registerStudentSchema.parse(await request.json());
+    let body: z.infer<typeof registerStudentSchema>;
+    try {
+      body = registerStudentSchema.parse(await request.json());
+    } catch (error) {
+      if (error instanceof z.ZodError || error instanceof SyntaxError) {
+        throw new ValidationError("Data pendaftaran tidak valid.");
+      }
+      throw error;
+    }
     const email = body.email.toLowerCase();
 
     return await withServerDb(async (db) => {
@@ -76,9 +73,15 @@ export async function POST(request: Request) {
         })
         .from(classCodes)
         .innerJoin(classes, eq(classes.id, classCodes.classId))
-        .where(and(eq(classCodes.code, body.classCode), eq(classCodes.isActive, true)))
+        .where(
+          and(
+            eq(classCodes.code, body.classCode),
+            eq(classCodes.isActive, true),
+            eq(classes.isActive, true),
+          ),
+        )
         .limit(1);
-      if (!enrollmentTarget || !isCodeUsable(enrollmentTarget.code)) {
+      if (!enrollmentTarget || !isClassCodeUsable(enrollmentTarget.code)) {
         throw new InvalidClassCodeError();
       }
 
@@ -92,6 +95,16 @@ export async function POST(request: Request) {
         });
         createdUserId = result.response.user.id;
         setCookies = result.headers.getSetCookie();
+      } catch (error) {
+        const [duplicate] = await db
+          .select({ id: users.id })
+          .from(users)
+          .where(eq(users.email, email))
+          .limit(1);
+        if (duplicate) {
+          throw new ConflictError("Email sudah terdaftar.");
+        }
+        throw error;
       } finally {
         await close();
       }
@@ -104,7 +117,16 @@ export async function POST(request: Request) {
             .where(eq(classCodes.id, enrollmentTarget.code.id))
             .for("update")
             .limit(1);
-          if (!freshCode || !isCodeUsable(freshCode)) {
+          if (!freshCode || !isClassCodeUsable(freshCode)) {
+            throw new InvalidClassCodeError();
+          }
+
+          const [freshClass] = await tx
+            .select({ id: classes.id, isActive: classes.isActive })
+            .from(classes)
+            .where(eq(classes.id, enrollmentTarget.classId))
+            .limit(1);
+          if (!freshClass || !freshClass.isActive) {
             throw new InvalidClassCodeError();
           }
 
@@ -156,9 +178,6 @@ export async function POST(request: Request) {
       );
     });
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return toErrorResponse(new ValidationError("Data pendaftaran tidak valid."));
-    }
     return toErrorResponse(error);
   }
 }

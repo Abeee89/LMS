@@ -1,3 +1,5 @@
+import { OriginNotAllowedError } from "./csrf.ts";
+
 export type ApiErrorCode =
   | "VALIDATION_ERROR"
   | "INVALID_CLASS_CODE"
@@ -90,6 +92,10 @@ export function toErrorResponse(
   requestId: string = createRequestId(),
 ): Response {
   const headers = new Headers({ "content-type": "application/json" });
+
+  if (error instanceof OriginNotAllowedError) {
+    return toErrorResponse(new ForbiddenError(error.message), requestId);
+  }
 
   if (error instanceof RateLimitError) {
     headers.set("retry-after", String(error.retryAfterSeconds));

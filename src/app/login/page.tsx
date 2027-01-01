@@ -35,6 +35,12 @@ export default function LoginPage() {
           Masuk
         </button>
       </form>
+      <p className="text-sm text-[var(--text-secondary)]">
+        Belum punya akun siswa?{" "}
+        <Link href="/register" className="font-medium text-[var(--brand-primary)] underline">
+          Daftar dengan Kode Kelas
+        </Link>
+      </p>
       <Link href="/" className="text-sm text-[var(--brand-primary)] underline">
         Kembali
       </Link>

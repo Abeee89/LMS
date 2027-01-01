@@ -7,9 +7,12 @@
 | **1. Auth** | `POST` | `/api/v1/auth/register-student` | Public | 10/min/IP | `FR-AUTH-002` |
 | **2. Classes** | `GET` | `/api/v1/classes` | Admin, Teacher, Student | Standard | `FR-AUTH-001`, `FR-AUTH-004` |
 | **2. Classes** | `POST` | `/api/v1/classes` | Teacher, Admin | Standard | `FR-AUTH-001` |
+| **2. Classes** | `GET` | `/api/v1/classes/:classId` | Admin, Teacher (owner), Student (active enrolled) | Standard | `FR-AUTH-001`, `FR-AUTH-004` |
+| **2. Classes** | `PATCH` | `/api/v1/classes/:classId` | Teacher (owner), Admin | Standard | `FR-AUTH-001` |
 | **2. Classes** | `POST` | `/api/v1/classes/:classId/codes` | Teacher (owner), Admin | 30/min/user | `FR-AUTH-001` |
 | **3. Enrollment** | `POST` | `/api/v1/enrollments` | Student | 10/min/user | `FR-AUTH-002` |
 | **3. Enrollment** | `GET` | `/api/v1/classes/:classId/members` | Teacher (owner), Admin | Standard | `FR-AUTH-004` |
+| **3. Enrollment** | `POST` | `/api/v1/classes/:classId/members/:studentId/remove` | Teacher (owner), Admin | Standard | `FR-AUTH-004` |
 | **4. Materials** | `GET` | `/api/v1/modules` | Admin, Teacher, Student | Standard | `FR-LEARN-001`, `FR-LEARN-002` |
 | **4. Materials** | `POST` | `/api/v1/modules` | Teacher, Admin | Standard | `FR-LEARN-002` |
 | **4. Materials** | `POST` | `/api/v1/modules/:moduleId/materials` | Teacher (owner), Admin | Standard | `FR-LEARN-001`, `FR-LEARN-004` |
