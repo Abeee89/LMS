@@ -9,7 +9,9 @@ export interface AuditEvent {
     | "LOGIN_FAILED"
     | "STUDENT_ENROLLED"
     | "STUDENT_REGISTERED"
-    | "CLASS_MEMBER_REMOVED";
+    | "CLASS_MEMBER_REMOVED"
+    | "MODULE_CREATED"
+    | "MATERIAL_CREATED";
   actorId: string | null;
   targetId?: string | null;
   metadata?: Record<string, string | number | boolean | null>;

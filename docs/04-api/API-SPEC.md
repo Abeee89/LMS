@@ -114,27 +114,28 @@
 
 ## 4. Material & Module Management Endpoints
 
-### `GET /api/v1/modules`
+### `GET /api/v1/modules` *(implemented 2027-01-02, `C05-01`, `DEC-M05-03`)*
 - **Roles**: `admin`, `teacher`, `student`
-- **Request**: Query `?subjectId=uuid&status=published`
+- **Request**: Query `?subjectId=uuid&status=published|draft|archived` (both optional)
 - **Response (`200`)**: `{ "data": [{ "id": uuid, "title": string, "learningObjective": { "id": uuid, "code": string, "validationStatus": string }, "estimatedMinutes": number, "status": string }] }`
-- **Validation**: `student` is forced to `status = 'published'`.
-- **Errors**: `401 UNAUTHORIZED`.
+- **Validation**: Server-side SQL scoping — `teacher` → own modules (`learning_modules.created_by = session.user.id`); `student` → forced `status = 'published'` and only subjects of classes where an active `class_members` row exists on an `is_active` class (`DEC-M05-03`); `admin` → all. Student-supplied `?status=` is ignored. Results ordered by `sort_order`, `created_at`, `id`.
+- **Errors**: `400 VALIDATION_ERROR` (invalid `subjectId`/`status`), `401 UNAUTHORIZED`.
 - **Rate Limit**: Standard.
 
-### `POST /api/v1/modules`
+### `POST /api/v1/modules` *(implemented 2027-01-02, `C05-01`)*
 - **Roles**: `teacher`, `admin`
-- **Request**: `{ "subjectId": uuid, "learningObjectiveId": uuid, "title": string, "summary"?: string, "estimatedMinutes": number, "status"?: "draft"|"published" }`
+- **Request**: `{ "subjectId": uuid, "learningObjectiveId": uuid, "title": string, "summary"?: string, "estimatedMinutes"?: number, "status"?: "draft"|"published" }` (`estimatedMinutes` default `30`, `status` default `draft`; server sets `created_by` from session and `sort_order` to next in subject)
 - **Response (`201`)**: `{ "data": { "id": uuid, "title": string, "status": string } }`
-- **Errors**: `400 VALIDATION_ERROR`, `403 FORBIDDEN`, `404 NOT_FOUND`.
+- **Validation**: `title` 3–200 chars; `summary` ≤ 2000 chars; `learningObjectiveId` must exist and belong to `subjectId`; `subjectId` must exist. Unknown fields stripped. Audit `MODULE_CREATED`.
+- **Errors**: `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
 - **Rate Limit**: Standard.
 
-### `POST /api/v1/modules/:moduleId/materials`
-- **Roles**: `teacher` (owner), `admin`
+### `POST /api/v1/modules/:moduleId/materials` *(implemented 2027-01-02, `C05-01`, `DEC-M05-01`)*
+- **Roles**: `teacher` (owner via `learning_modules.created_by`), `admin`
 - **Request**: `{ "title": string, "type": "text"|"diagram"|"video"|"pdf", "contentMarkdown"?: string, "mediaUrl"?: string, "sortOrder"?: number }`
 - **Response (`201`)**: `{ "data": { "id": uuid, "moduleId": uuid, "title": string, "type": string } }`
-- **Validation**: `type = 'text'` requires `contentMarkdown`; `diagram`/`video`/`pdf` requires valid `https://` `mediaUrl` (Phase 1 URL-based; presigned upload optional).
-- **Errors**: `400 VALIDATION_ERROR`, `403 FORBIDDEN`, `404 NOT_FOUND`.
+- **Validation**: `title` 3–200 chars; `type = 'text'` requires non-empty `contentMarkdown`; `diagram`/`video`/`pdf` require `https://` `mediaUrl` with no embedded credentials (`DEC-M05-04`); `contentMarkdown` is sanitized (script/iframe/object/embed/form tags, inline `on*` handlers, `javascript:`/`vbscript:`/`data:text/html` removed) before persistence; `sortOrder` defaults to next in module. Unknown fields stripped. Audit `MATERIAL_CREATED`.
+- **Errors**: `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN` (wrong role, cross-owner teacher, untrusted origin, inactive user), `404 NOT_FOUND` (module missing).
 - **Rate Limit**: Standard.
 
 ---

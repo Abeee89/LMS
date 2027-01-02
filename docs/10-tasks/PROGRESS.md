@@ -179,3 +179,34 @@ Human owner instruction: **"Fix the blockers, then build"** (option selected in 
 | `C01-02` | Drizzle ORM & Tooling Setup | **Approved — connectivity `BLOCKED`** | Added strict TS/Drizzle/Neon tooling, `drizzle.config.ts`, `src/db/index.ts`, schema barrel, and scripts. Typecheck/config/migration-generation validation/safety guards **PASS**; connectivity **BLOCKED** without isolated Neon credentials. |
 | `C01-03A` | Identity, Classroom & Curriculum Schema | **Approved — live DB verification `BLOCKED`** | Implemented approved Drizzle schema for 11 tables and 6 enums with constraints/indexes/exports. `pnpm typecheck` PASS; `pnpm test` 13/13 PASS; `pnpm db:check` PASS; generated DDL reviewed. Human approval recorded 2026-12-25 (`DEC-M01-01` native `pgEnum`, `DEC-M01-04` `class_members`). Live DB FK/unique/check/index/class-isolation enforcement `BLOCKED` (`BLK-M01-03`); no migration generated or executed. |
 | `C01-03B/C`, `C01-04`, `C01-05` | Remaining schema, migration workflow, seed | **Not Started** | `C01-03B` (assessment/AI/RAG) is the next eligible chapter pending explicit human authorization; `C01-03C` follows it. `C01-04` is blocked by incomplete schema slices, `BLK-M01-03`, and open `DEC-M01-02`–`DEC-M01-05`. |
+
+## 2F. Milestone `M05` Build Entry Check (2027-01-02)
+
+| Item | State |
+| :--- | :--- |
+| Prompt | `build/build C05-01.md` (untracked, 4,205 bytes) — implement "first approved chapter of M05" |
+| M05 plan | **ABSENT** — `docs/10-tasks/milestones/M05/` does not exist; no plan, chapter map, task breakdown, dependency map, acceptance criteria, test plan, risk register, plan review, or plan approval record |
+| M05 authorization | **NOT AUTHORIZED** — `M04-MILESTONE-CLOSURE.md:69`; `C04-03-APPROVAL.md:114`; `PROGRESS.md:155` |
+| M04 prerequisite | **FAIL** — `M04` `BLOCKED`/`NOT COMPLETE` (`M04-MILESTONE-CLOSURE.md:7-8`) |
+| `C05-01` scope / criteria | **ABSENT** — no specification or acceptance criteria; `TASKS.md:27-29` roadmap tasks still `Not Started` |
+| Build Mode result | **`BLOCKED`** at Phase 1 — no implementation performed; report `docs/10-tasks/reports/C05-01-BUILD-REPORT.md` |
+| Baseline verification | `tsc --noEmit` exit 0; node tests 53/53 pass; live DB NOT RUN (`BLK-M01-03`) |
+| Next gate | Complete/remediate M04; execute M05 Plan Mode -> Plan Review -> Human Approval; record explicit `C05-01` authorization; re-issue Build prompt with approved scope |
+
+### `M05` Plan Approval & `C05-01` Build Record (2027-01-02)
+
+| Item | State |
+| :--- | :--- |
+| Human approval | **`approved`** (2027-01-02 session) — recorded in `docs/10-tasks/milestones/M05/M05-PLAN-APPROVAL.md`; M05 plan set + `DEC-M05-01`–`DEC-M05-05` approved; `M04` closure precondition **WAIVED for `M05`/`C05-01` only** (`M04` remains `BLOCKED` / `NOT COMPLETE`, prior records unchanged) |
+| M05 plan artifacts | `docs/10-tasks/milestones/M05/M05-IMPLEMENTATION-PLAN.md` (plan + chapter map + acceptance criteria + test plan + risks), `M05-PLAN-APPROVAL.md`, `C05-01-AUTHORIZATION.md` |
+| Chapter | `C05-01` — Curriculum & Module Domain Service + APIs (`T-M05-01`) — **AUTHORIZED** (this chapter only) |
+| Build status | **Implemented — READY FOR TEST**; report `docs/10-tasks/reports/C05-01-BUILD-REPORT.md` |
+| Scope implemented | `src/modules/curriculum/validation.ts` (`createModuleSchema`, `moduleListQuerySchema`, `createMaterialSchema`, `isAllowedMediaUrl`, `sanitizeMarkdown`); `src/modules/curriculum/modules.ts` (`listModules` SQL role scoping, `createModule`, `createMaterial`, `assertModuleOwner`, `decideModuleStatusFilter`); `GET`/`POST /api/v1/modules`; `POST /api/v1/modules/[moduleId]/materials`; audit `MODULE_CREATED`/`MATERIAL_CREATED` (no-op until `C01-03C`) |
+| Database/API impact | No schema change, no migration; `API-SPEC.md` §4 amended; `AUTHORIZATION-MATRIX.md` module rows added |
+| Verification | `tsc --noEmit` exit 0; node tests 68/68 (53 baseline + 15 new `T-C05-01-01`–`14`); vitest 2/2; `next build` exit 0 (21 routes incl. both module routes) |
+| Known limitations | Live DB/cross-owner/student-scope integration `BLOCKED` (`BLK-M01-03`, empty migration journal); `audit_logs` absent (`C01-03C`); Playwright/axe/eslint absent; student subject-level visibility per `DEC-M05-03` |
+| Next gate | Explicit human instruction for `C05-01` Test Mode (`test/test_C05-01.md`); `C05-02`/`C05-03` NOT AUTHORIZED |
+
+| `C05-01` Test Mode (2027-01-02) | **FAIL** — report `docs/10-tasks/reports/C05-01-TEST-REPORT.md`; 68/68 node tests, 2/2 vitest, `tsc` exit 0, `next build` exit 0; `DEF-C05-01-01` High (`sanitizeMarkdown` misses inline `on*` handlers not preceded by whitespace → stored-XSS risk), `DEF-C05-01-02` Low (mixed material fields accepted), `DEF-C05-01-03` Low (loopback `https` URLs allowed), `DEF-C05-01-04` Info; `D-01`–`D-10` BLOCKED (`BLK-M01-03`, `C01-03C`); criteria 5/7/9/10 PASS, 1–4/6 PARTIAL, 8 FAIL. Code Review not started; `C05-02` not started. |
+
+| `C05-01` Code Review (2027-01-02) | **BLOCKED** — report `docs/10-tasks/reports/C05-01-CODE-REVIEW.md`; prerequisites: Build `READY FOR TEST` PASS, Test `FAIL`, `M05` risk register missing; CR-01 High (sanitizer bypass), CR-02/CR-10/CR-04 Medium, CR-03/CR-05/CR-07/CR-12 Low. Remediation required before re-test and re-review; no Human Approval granted. |
